@@ -501,6 +501,7 @@
               <option value="32">AUTO MOSFET (N/P không bẻ chân) — ZIF 2–3–4 (0x32)</option>
               <option value="33">MOSFET Load Test (Vth &amp; ID) — ZIF 12–14 (0x33)</option>
               <option value="40">AUTO ZENER 1.8V–12.2V (0x40)</option>
+              <option value="41">DIODE / LED — Vf &amp; If (0x41)</option>
             </optgroup>
             <optgroup label="IC Logic 74HCxx">
               <option value="10">74HC00 — Quad NAND (0x10)</option>
@@ -683,7 +684,8 @@
       'BJT_PNP': 'https://docs.rs-online.com/427a/0900766b8082ee3c.pdf',
       'NMOS': 'https://www.infineon.com/assets/row/public/documents/24/49/infineon-irfz44n-datasheet-en.pdf',
       'PMOS': 'https://www.infineon.com/assets/row/public/documents/24/49/infineon-irf9540n-datasheet-en.pdf',
-      'ZENER': 'https://www.vishay.com/docs/85816/1n4728a.pdf'
+      'ZENER': 'https://www.vishay.com/docs/85816/1n4728a.pdf',
+      'DIODE': 'https://www.vishay.com/docs/81857/1n4148.pdf'
     };
 
     function getDatasheetInfo(icName, detail) {
@@ -706,6 +708,7 @@
       if (s.includes('P-MOS') || s.includes('PMOS')) return { label: 'IRF9540N', url: DATASHEET_URLS['PMOS'] };
       if (s.includes('MOS')) return { label: 'IRFZ44N', url: DATASHEET_URLS['NMOS'] };
       if (s.includes('ZENER')) return { label: '1N47xxA', url: DATASHEET_URLS['ZENER'] };
+      if (s.includes('DIODE') || s.includes('SCHOTTKY')) return { label: '1N4148 / Diode', url: DATASHEET_URLS['DIODE'] };
       return null;
     }
 
@@ -724,6 +727,7 @@
       '32': { name: 'AUTO MOSFET', zif: 'ZIF 2-3-4 (Cắm thẳng G:2 D:3 S:4 — Không bẻ chân)', demoDetail: 'P-MOS Vth=2.74V | AUTO ZIF 2-3-4 | G:2 D:3 S:4' },
       '33': { name: 'MOSFET LOAD', zif: 'ZIF 12-13-14 (Đo tải Shunt 10R: G:12 D:13 S:14)', demoDetail: 'Vth=2.25V ID=192mA | LOAD SHUNT OK | V_DUT = 3.30V' },
       '40': { name: 'AUTO ZENER',  zif: 'K -> PIN15 | A -> PIN16 (1.8V–12.2V)',        demoDetail: 'Vz=5.19V Iz=7.1mA | AUTO ZENER OK | 1.8V - 12.2V' },
+      '41': { name: 'DIODE / LED', zif: 'A -> PIN15 | K -> PIN16 (Vf & If ~12mA)', demoDetail: 'Vf=0.68V If=11.6mA | SILICON DIODE OK | A->15 K->16' },
       '50': { name: 'PC817',       zif: 'ZIF 1-2 (LED) & 27-28 (BJT)',                 demoDetail: 'ton=14us toff=38us | OPTO COUPLING OK | PC817 PASS' },
       '60': { name: 'TL082',       zif: 'ZIF 1-4 & 25-28 (V_DUT 9.66V)',               demoDetail: '2 OP OK VOL=1.18V | V_DUT = 9.6V | OPAMP PASS' },
       '61': { name: 'TL084',       zif: 'ZIF 1-7 & 22-28 (V_DUT 9.66V)',               demoDetail: '4 OP OK VOL=1.20V | V_DUT = 9.6V | OPAMP PASS' },
