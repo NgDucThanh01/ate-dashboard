@@ -483,6 +483,7 @@
         <button type="button" data-quick="32" class="quick-test-btn px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/30 border border-cyan-500/30 text-xs font-semibold text-cyan-300 transition">AUTO MOSFET</button>
         <button type="button" data-quick="40" class="quick-test-btn px-3 py-1.5 rounded-xl bg-violet-500/15 hover:bg-violet-500/30 border border-violet-500/30 text-xs font-semibold text-violet-300 transition">AUTO ZENER</button>
         <button type="button" data-quick="41" class="quick-test-btn px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/30 text-xs font-semibold text-rose-300 transition">AUTO DIODE</button>
+        <button type="button" data-quick="42" class="quick-test-btn px-3 py-1.5 rounded-xl bg-teal-500/15 hover:bg-teal-500/30 border border-teal-500/30 text-xs font-semibold text-teal-300 transition">AUTO CAPACITOR</button>
         <button type="button" data-quick="20" class="quick-test-btn px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition">NE555</button>
         <button type="button" data-quick="60" class="quick-test-btn px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition">TL082</button>
         <button type="button" data-quick="61" class="quick-test-btn px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition">TL084</button>
@@ -503,6 +504,7 @@
               <option value="33">MOSFET Load Test (Vth &amp; ID) — ZIF 12–14 (0x33)</option>
               <option value="40">AUTO ZENER 1.8V–12.2V (0x40)</option>
               <option value="41">AUTO DIODE / LED — 0.6V-0.7V (0x41)</option>
+              <option value="42">AUTO CAPACITOR — Đo tụ 1nF–4700uF - ZIF 24-25 (0x42)</option>
             </optgroup>
             <optgroup label="IC Logic 74HCxx">
               <option value="10">74HC00 — Quad NAND (0x10)</option>
@@ -733,6 +735,7 @@
       '33': { name: 'MOSFET LOAD', zif: 'ZIF 12-13-14 (Đo tải Shunt 10R: G:12 D:13 S:14)', demoDetail: 'Vth=2.25V ID=192mA | LOAD SHUNT OK | V_DUT = 3.30V' },
       '40': { name: 'AUTO ZENER',  zif: 'K -> PIN15 | A -> PIN16 (1.8V–12.2V)',        demoDetail: 'Vz=5.19V Iz=7.1mA | AUTO ZENER OK | 1.8V - 12.2V' },
       '41': { name: 'AUTO DIODE / LED', zif: 'A -> PIN15 | K -> PIN16 (Vf & If ~12mA)', demoDetail: 'Vf=0.68V If=11.6mA | AUTO DIODE OK | 0.6V - 0.7V' },
+      '42': { name: 'AUTO CAPACITOR',   zif: 'ZIF 24 (+) | ZIF 25 (-/GND) — 1nF đến 4700uF', demoDetail: 'C=47.20uF Leak=1% | AUTO CAPACITOR OK | 1nF – 4700uF' },
       '50': { name: 'PC817',       zif: 'ZIF 1-2 (LED) & 27-28 (BJT)',                 demoDetail: 'ton=14us toff=38us | OPTO COUPLING OK | PC817 PASS' },
       '60': { name: 'TL082',       zif: 'ZIF 1-4 & 25-28 (V_DUT 9.66V)',               demoDetail: '2 OP OK VOL=1.18V | V_DUT = 9.6V | OPAMP PASS' },
       '61': { name: 'TL084',       zif: 'ZIF 1-7 & 22-28 (V_DUT 9.66V)',               demoDetail: '4 OP OK VOL=1.20V | V_DUT = 9.6V | OPAMP PASS' },
@@ -751,6 +754,7 @@
       { t: '2026-12-10 01:42:22', ic: 'BJT NPN',     r: 'PASS', d: 'NPN 5=B 6=C 7=E | AUTO PINOUT OK | ZIF 5-6-7' },
       { t: '2026-12-10 00:23:58', ic: 'AUTO ZENER',  r: 'PASS', d: 'Vz=5.19V Iz=7.1mA | AUTO ZENER OK | 1.8V - 12.2V' },
       { t: '2026-12-11 22:25:00', ic: 'AUTO DIODE',  r: 'PASS', d: 'Vf=0.68V If=11.6mA | AUTO DIODE OK | 0.6V - 0.7V' },
+      { t: '2026-12-12 20:42:00', ic: 'AUTO CAPACITOR', r: 'PASS', d: 'C=47.20uF Leak=1% | AUTO CAPACITOR OK | 1nF – 4700uF' },
       { t: '2026-12-10 00:23:32', ic: 'UC3843/2843', r: 'PASS', d: 'UVLO=8.26V (4/4) | VREF/ISNS/VFB OK | V_DUT = 9.6V' },
       { t: '2026-12-10 00:18:10', ic: 'TL084',       r: 'FAIL', d: 'FAIL OP1 OP3 | BAD OPAMP | CHECK ZIF PIN' },
       { t: '2026-12-10 00:15:40', ic: 'NE555',       r: 'PASS', d: 'VOH=3.33V VOL=0.00V | TRIG/THRES/RST OK | V_DUT = 4.55V' },
@@ -1125,6 +1129,27 @@
       `;
     }
 
+    function renderCapSvg(capText, leakText, isPass) {
+      const stroke = isPass ? '#10b981' : '#f43f5e';
+      const cls = isPass ? '' : 'pin-fail-pulse';
+      return `
+        <svg viewBox="0 0 420 220" class="w-full max-w-[420px] h-auto select-none">
+          <rect x="165" y="128" width="8" height="44" rx="2" fill="#94a3b8" />
+          <rect x="247" y="128" width="8" height="44" rx="2" fill="#94a3b8" />
+          <circle cx="169" cy="172" r="7.5" fill="${stroke}" class="${cls}" />
+          <circle cx="251" cy="172" r="7.5" fill="${stroke}" class="${cls}" />
+          <rect x="135" y="28" width="150" height="102" rx="16" fill="#0f172a" stroke="${stroke}" stroke-width="2.5" />
+          <rect x="255" y="30" width="24" height="98" rx="4" fill="#cbd5e1" opacity="0.85" />
+          <text x="267" y="62" text-anchor="middle" fill="#0f172a" font-size="18" font-weight="900">-</text>
+          <text x="267" y="106" text-anchor="middle" fill="#0f172a" font-size="18" font-weight="900">-</text>
+          <text x="195" y="72" text-anchor="middle" fill="#f8fafc" font-size="16" font-weight="700" font-family="monospace">${escapeHtml(capText)}</text>
+          <text x="195" y="96" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="600" font-family="monospace">${escapeHtml(leakText)}</text>
+          <text x="148" y="196" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="700" font-family="monospace">+ ZIF 24 (PC1)</text>
+          <text x="272" y="196" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="700" font-family="monospace">- ZIF 25 (GND)</text>
+        </svg>
+      `;
+    }
+    
     // ==================== DETAIL CHART HELPER (MULTI-CHART TABS) ====================
     let currentVisCharts = [];
     let activeVisChartIdx = 0;
@@ -1226,8 +1251,9 @@
       } else {
         el('visDatasheetBtn').classList.add('hidden');
       }
+
       
-      // 0. DIODE
+      // 1. DIODE
       if (upper.includes('AUTO DIODE') || (upper.includes('DIODE') && upper.includes('ZIF 5-6'))) {
         const isRev = /5\s*=\s*K/i.test(upper);
         const isShort = upper.includes('SHORT');
@@ -1379,7 +1405,7 @@
         return;
       }
       
-      // 1. ZENER DIODE (2 Tabs: Full I-V Curve + Reverse Breakdown Zoom)
+      // 2. ZENER DIODE (2 Tabs: Full I-V Curve + Reverse Breakdown Zoom)
       if (upper.includes('ZENER')) {
         const mVz = detail.match(/Vz\s*=\s*([\d.]+)\s*V/i);
         const mIz = detail.match(/Iz\s*=\s*([\d.]+)\s*mA/i);
@@ -1504,7 +1530,75 @@
         return;
       }
 
-      // 2. NE555 TIMER (2 Tabs: Square Wave OUT + Capacitor VC vs OUT Sync)
+      // 3. CAPACITOR (1nF - 4700uF, RC Voltage & Current Curves)
+      if (upper.includes('CAPACITOR')) {
+        const mC = detail.match(/C\s*=\s*([\d.]+)\s*(pF|nF|uF)/i);
+        const mL = detail.match(/Leak\s*=\s*(\d+)%/i);
+        const capVal = mC ? parseFloat(mC[1]) : 0;
+        const capUnit = mC ? mC[2] : 'uF';
+        const leakPct = mL ? parseInt(mL[1], 10) : 0;
+        const capStr = mC ? `${capVal} ${capUnit}` : (isPass ? 'OK' : 'FAULT');
+        const uLow = capUnit.toLowerCase();
+        const tauMs = uLow === 'pf' ? (capVal * 0.000041) : (uLow === 'nf' ? (capVal * 0.001035) : (capVal * 1.035));
+
+        el('visPkgBadge').textContent = uLow === 'pf' ? 'Ceramic (pF)' : 'Auto Capacitor';
+        el('visPinSummary').textContent = 'ZIF 24 (+) | ZIF 25 (-/GND)';
+        el('visSvgContainer').innerHTML = renderCapSvg(capStr, isPass ? `Leak: ${leakPct}%` : 'FAULT', isPass);
+        setVisMetrics(['Điện dung C', capStr], ['Hằng số τ (R=1k)', tauMs < 1 ? `${(tauMs * 1000).toFixed(1)} µs` : `${tauMs.toFixed(2)} ms`], ['Độ rò (40ms)', `${leakPct}%`]);
+
+        const vPts = [], iPts = [];
+        for (let k = 0; k <= 50; k++) {
+          const xTau = k * 0.1; // 0 -> 5 tau
+          const vc = isPass ? 3.33 * (1 - Math.exp(-xTau)) : (upper.includes('SHORT') ? 0.02 : 3.33);
+          const ic = isPass ? (3.33 / 1.035) * Math.exp(-xTau) : (upper.includes('SHORT') ? 3.22 : 0);
+          vPts.push({ x: Number(xTau.toFixed(2)), y: Number(vc.toFixed(2)) });
+          iPts.push({ x: Number(xTau.toFixed(2)), y: Number(ic.toFixed(2)) });
+        }
+        setVisCharts([
+          {
+            label: 'Đường cong nạp Áp Vc(t)',
+            title: `Đáp ứng nạp tụ Vc(t) = 3.33·(1 - e^(-t/τ)) • C = ${capStr}`,
+            subtitle: isPass ? 'Tại t = 1τ đạt 63.2% (2.10V), đầy ở 5τ (ZIF 24-25)' : 'Tụ chập / hở hoặc rò cao',
+            config: {
+              type: 'scatter',
+              data: {
+                datasets: [
+                  { label: 'Điện áp tụ Vc (V)', data: vPts, showLine: true, borderColor: isPass ? '#10b981' : '#f43f5e', backgroundColor: 'rgba(16,185,129,0.12)', fill: true, borderWidth: 2.2, pointRadius: 0 },
+                  ...(isPass ? [{ label: 'Điểm 1τ (63.2% = 2.10V)', data: [{ x: 1, y: 2.10 }], backgroundColor: '#38bdf8', borderColor: '#fff', borderWidth: 2, pointRadius: 6 }] : [])
+                ]
+              },
+              options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 10 }, boxWidth: 10 } } },
+                scales: {
+                  x: { type: 'linear', min: 0, max: 5, title: { display: true, text: 'Thời gian (t / τ)', color: '#94a3b8', font: { size: 10 } }, ticks: { color: '#94a3b8', font: { size: 9.5 } }, grid: { color: 'rgba(148,163,184,0.1)' } },
+                  y: { min: 0, max: 3.6, title: { display: true, text: 'Vc (V)', color: '#94a3b8', font: { size: 10 } }, ticks: { color: '#94a3b8', font: { size: 9.5 } }, grid: { color: 'rgba(148,163,184,0.1)' } }
+                }
+              }
+            }
+          },
+          {
+            label: 'Dòng nạp tụ Ic(t)',
+            title: 'Dòng nạp tụ qua R_eff = 1.035 kΩ (I_max = 3.22 mA)',
+            subtitle: isPass ? 'Dòng giảm hàm mũ về 0 khi tụ nạp đầy' : 'Dòng bất thường do tụ hỏng',
+            config: {
+              type: 'scatter',
+              data: { datasets: [{ label: 'Dòng nạp Ic (mA)', data: iPts, showLine: true, borderColor: '#fbbf24', backgroundColor: 'rgba(251,191,36,0.12)', fill: true, borderWidth: 2.2, pointRadius: 0 }] },
+              options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 10 }, boxWidth: 10 } } },
+                scales: {
+                  x: { type: 'linear', min: 0, max: 5, title: { display: true, text: 'Thời gian (t / τ)', color: '#94a3b8', font: { size: 10 } }, ticks: { color: '#94a3b8', font: { size: 9.5 } }, grid: { color: 'rgba(148,163,184,0.1)' } },
+                  y: { min: 0, max: 3.6, title: { display: true, text: 'Ic (mA)', color: '#94a3b8', font: { size: 10 } }, ticks: { color: '#94a3b8', font: { size: 9.5 } }, grid: { color: 'rgba(148,163,184,0.1)' } }
+                }
+              }
+            }
+          }
+        ]);
+        return;
+      }
+      
+      // 4. NE555 TIMER (2 Tabs: Square Wave OUT + Capacitor VC vs OUT Sync)
       if (upper.includes('555')) {
         const mVoh = detail.match(/VOH\s*=\s*([\d.]+)\s*V/i);
         const mVol = detail.match(/VOL\s*=\s*([\d.]+)\s*V/i);
@@ -1633,7 +1727,7 @@
         return;
       }
 
-      // 3. BJT (NPN / PNP) — 3 Tabs: Output IC-VCE Family, Input IB-VBE, PN Junction Status
+      // 5. BJT (NPN / PNP) — 3 Tabs: Output IC-VCE Family, Input IB-VBE, PN Junction Status
       if (upper.includes('BJT') || upper.includes('NPN') || upper.includes('PNP')) {
         const bjtType = upper.includes('PNP') ? 'PNP' : 'NPN';
         const mPin = detail.match(/5=([BCE])\s+6=([BCE])\s+7=([BCE])/i);
@@ -1878,7 +1972,7 @@
         return;
       }
 
-      // 5. PC817 OPTOCOUPLER — 2 Tabs: Input LED vs Output BJT Timing Waveform + Bar Comparison
+      // 6. PC817 OPTOCOUPLER — 2 Tabs: Input LED vs Output BJT Timing Waveform + Bar Comparison
       if (upper.includes('PC817')) {
         const mTon = detail.match(/ton\s*=\s*([\d.]+)\s*us/i);
         const mToff = detail.match(/toff\s*=\s*([\d.]+)\s*us/i);
@@ -1976,7 +2070,7 @@
         return;
       }
 
-      // 6. UC384x / UC284x PWM CONTROLLER — 2 Tabs: VCC Sweep -> UVLO/VREF + PWM & RT/CT Waveform
+      // 7. UC384x / UC284x PWM CONTROLLER — 2 Tabs: VCC Sweep -> UVLO/VREF + PWM & RT/CT Waveform
       if (upper.includes('UC384') || upper.includes('UC284')) {
         const mUvlo = detail.match(/UVLO\s*=\s*([\d.]+)\s*V/i);
         const uvlo = mUvlo ? parseFloat(mUvlo[1]) : (isPass ? 8.26 : 0);
