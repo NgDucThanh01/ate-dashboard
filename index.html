@@ -484,6 +484,7 @@
         <button type="button" data-quick="40" class="quick-test-btn px-3 py-1.5 rounded-xl bg-violet-500/15 hover:bg-violet-500/30 border border-violet-500/30 text-xs font-semibold text-violet-300 transition">AUTO ZENER</button>
         <button type="button" data-quick="41" class="quick-test-btn px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/30 text-xs font-semibold text-rose-300 transition">AUTO DIODE</button>
         <button type="button" data-quick="42" class="quick-test-btn px-3 py-1.5 rounded-xl bg-teal-500/15 hover:bg-teal-500/30 border border-teal-500/30 text-xs font-semibold text-teal-300 transition">AUTO CAPACITOR</button>
+        <button type="button" data-quick="43" class="quick-test-btn px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/30 border border-amber-500/30 text-xs font-semibold text-amber-300 transition">AUTO RESISTOR</button>
         <button type="button" data-quick="20" class="quick-test-btn px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition">NE555</button>
         <button type="button" data-quick="60" class="quick-test-btn px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition">TL082</button>
         <button type="button" data-quick="61" class="quick-test-btn px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition">TL084</button>
@@ -505,6 +506,7 @@
               <option value="40">AUTO ZENER 1.8V–12.2V (0x40)</option>
               <option value="41">AUTO DIODE / LED — 0.6V-0.7V (0x41)</option>
               <option value="42">AUTO CAPACITOR — Đo tụ 1nF–4700uF - ZIF 24-25 (0x42)</option>
+              <option value="43">AUTO RESISTOR — 10Ω–100kΩ ZIF 15-16 (0x43)</option>
             </optgroup>
             <optgroup label="IC Logic 74HCxx">
               <option value="10">74HC00 — Quad NAND (0x10)</option>
@@ -736,6 +738,7 @@
       '40': { name: 'AUTO ZENER',  zif: 'K -> PIN15 | A -> PIN16 (1.8V–12.2V)',        demoDetail: 'Vz=5.19V Iz=7.1mA | AUTO ZENER OK | 1.8V - 12.2V' },
       '41': { name: 'AUTO DIODE / LED', zif: 'A -> PIN15 | K -> PIN16 (Vf & If ~12mA)', demoDetail: 'Vf=0.68V If=11.6mA | AUTO DIODE OK | 0.6V - 0.7V' },
       '42': { name: 'AUTO CAPACITOR',   zif: 'ZIF 24 (+) | ZIF 25 (-/GND) — 1nF đến 4700uF', demoDetail: 'C=47.20uF Leak=1% | AUTO CAPACITOR OK | 1nF – 4700uF' },
+      '43': { name: 'AUTO RESISTOR', zif: 'ZIF 15 - ZIF 16 (Không phân cực, 10Ω–100kΩ)', demoDetail: 'R=4.70 kOhm | AUTO RESISTOR OK | 10Ω – 100kΩ' },
       '50': { name: 'PC817',       zif: 'ZIF 1-2 (LED) & 27-28 (BJT)',                 demoDetail: 'ton=14us toff=38us | OPTO COUPLING OK | PC817 PASS' },
       '60': { name: 'TL082',       zif: 'ZIF 1-4 & 25-28 (V_DUT 9.66V)',               demoDetail: '2 OP OK VOL=1.18V | V_DUT = 9.6V | OPAMP PASS' },
       '61': { name: 'TL084',       zif: 'ZIF 1-7 & 22-28 (V_DUT 9.66V)',               demoDetail: '4 OP OK VOL=1.20V | V_DUT = 9.6V | OPAMP PASS' },
@@ -755,6 +758,7 @@
       { t: '2026-12-10 00:23:58', ic: 'AUTO ZENER',  r: 'PASS', d: 'Vz=5.19V Iz=7.1mA | AUTO ZENER OK | 1.8V - 12.2V' },
       { t: '2026-12-11 22:25:00', ic: 'AUTO DIODE',  r: 'PASS', d: 'Vf=0.68V If=11.6mA | AUTO DIODE OK | 0.6V - 0.7V' },
       { t: '2026-12-12 20:42:00', ic: 'AUTO CAPACITOR', r: 'PASS', d: 'C=47.20uF Leak=1% | AUTO CAPACITOR OK | 1nF – 4700uF' },
+      { t: '2026-12-12 22:50:00', ic: 'AUTO RESISTOR', r: 'PASS', d: 'R=4.70 kOhm |  AUTO RESISTOR OK | 10Ω – 100kΩ' },
       { t: '2026-12-10 00:23:32', ic: 'UC3843/2843', r: 'PASS', d: 'UVLO=8.26V (4/4) | VREF/ISNS/VFB OK | V_DUT = 9.6V' },
       { t: '2026-12-10 00:18:10', ic: 'TL084',       r: 'FAIL', d: 'FAIL OP1 OP3 | BAD OPAMP | CHECK ZIF PIN' },
       { t: '2026-12-10 00:15:40', ic: 'NE555',       r: 'PASS', d: 'VOH=3.33V VOL=0.00V | TRIG/THRES/RST OK | V_DUT = 4.55V' },
@@ -1147,6 +1151,69 @@
           <text x="148" y="194" text-anchor="middle" fill="#f8fafc" font-size="11.5" font-weight="700" font-family="monospace">+ ZIF 24 (PC1)</text>
           <text x="272" y="194" text-anchor="middle" fill="#94a3b8" font-size="11.5" font-weight="700" font-family="monospace">- ZIF 25 (GND)</text>
           <text x="210" y="213" text-anchor="middle" fill="#64748b" font-size="10" font-family="monospace">Mô hình tương đương:  L(ESL) ──┤├── R(ESR)</text>
+        </svg>
+      `;
+    }
+    
+    //function renderRESSvg 
+    const RES_COLORS = [
+      { name: 'Đen',  hex: '#1e293b', stroke: '#475569' },
+      { name: 'Nâu',  hex: '#78350f', stroke: '#92400e' },
+      { name: 'Đỏ',   hex: '#dc2626', stroke: '#ef4444' },
+      { name: 'Cam',  hex: '#ea580c', stroke: '#f97316' },
+      { name: 'Vàng', hex: '#eab308', stroke: '#facc15' },
+      { name: 'Lục',  hex: '#16a34a', stroke: '#22c55e' },
+      { name: 'Lam',  hex: '#2563eb', stroke: '#3b82f6' },
+      { name: 'Tím',  hex: '#9333ea', stroke: '#a855f7' },
+      { name: 'Xám',  hex: '#64748b', stroke: '#94a3b8' },
+      { name: 'Trắng',hex: '#f8fafc', stroke: '#cbd5e1' }
+    ];
+    const RES_GOLD   = { name: 'Nhũ vàng', hex: '#d4af37', stroke: '#fef08a' };
+    const RES_SILVER = { name: 'Nhũ bạc',  hex: '#cbd5e1', stroke: '#f1f5f9' };
+
+    function getMultColor(exp) {
+      if (exp === -1) return RES_GOLD;
+      if (exp === -2) return RES_SILVER;
+      return RES_COLORS[Math.max(0, Math.min(9, exp))];
+    }
+
+    function calcResistorBands(rOhm) {
+      const r = Math.max(1, rOhm);
+      let exp4 = Math.floor(Math.log10(r)) - 1;
+      let sig4 = Math.round(r / Math.pow(10, exp4));
+      if (sig4 >= 100) { sig4 = 10; exp4 += 1; }
+      if (sig4 < 10)   { sig4 = 10; exp4 -= 1; }
+      const b4 = [RES_COLORS[Math.floor(sig4 / 10)], RES_COLORS[sig4 % 10], getMultColor(exp4), RES_GOLD];
+
+      let exp5 = Math.floor(Math.log10(r)) - 2;
+      let sig5 = Math.round(r / Math.pow(10, exp5));
+      if (sig5 >= 1000) { sig5 = 100; exp5 += 1; }
+      if (sig5 < 100)   { sig5 = 100; exp5 -= 1; }
+      const b5 = [RES_COLORS[Math.floor(sig5 / 100)], RES_COLORS[Math.floor((sig5 % 100) / 10)], RES_COLORS[sig5 % 10], getMultColor(exp5), RES_COLORS[1]];
+      return { b4, b5 };
+    }
+
+    function renderResistorSvg(rOhm, rLabel, isPass) {
+      const stroke = isPass ? '#10b981' : '#f43f5e';
+      const cls = isPass ? '' : 'pin-fail-pulse';
+      const { b4, b5 } = calcResistorBands(isPass ? rOhm : 1000);
+      const drawBody = (y, bodyFill, bodyStroke, bands, bandXs, tag) => `
+        <line x1="28" y1="${y}" x2="90" y2="${y}" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+        <line x1="250" y1="${y}" x2="312" y2="${y}" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+        <rect x="88" y="${y - 19}" width="164" height="38" rx="14" fill="${bodyFill}" stroke="${bodyStroke}" stroke-width="2" class="${cls}"/>
+        ${bands.map((b, idx) => `<rect x="${bandXs[idx]}" y="${y - 18}" width="13" height="36" rx="2" fill="${b.hex}" stroke="${b.stroke}" stroke-width="0.8"/>`).join('')}
+        <text x="170" y="${y + 33}" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-family="monospace">${tag}: ${bands.map(b => b.name).join(' – ')}</text>
+      `;
+      return `
+        <svg viewBox="0 0 340 205" class="w-full h-full max-h-[225px]">
+          <text x="170" y="16" text-anchor="middle" fill="${isPass ? '#fbbf24' : '#fda4af'}" font-size="13" font-weight="700" font-family="monospace">${rLabel}</text>
+          <circle cx="24" cy="54" r="5" fill="#0f172a" stroke="${stroke}" stroke-width="2"/>
+          <circle cx="316" cy="54" r="5" fill="#0f172a" stroke="${stroke}" stroke-width="2"/>
+          <text x="24" y="38" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="monospace">ZIF15</text>
+          <text x="316" y="38" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="monospace">ZIF16</text>
+          ${drawBody(54, '#d6b37c', stroke, b4, [112, 138, 164, 214], '4 vạch (5%)')}
+          ${drawBody(132, '#0ea5e9', '#38bdf8', b5, [106, 128, 150, 174, 218], '5 vạch (1%)')}
+          <text x="170" y="196" text-anchor="middle" fill="#64748b" font-size="9.5" font-family="monospace">ZIF 15 [+12.35V / R72=1kΩ] ↔ ZIF 16 [GND] • Không phân cực</text>
         </svg>
       `;
     }
@@ -1647,8 +1714,71 @@
         ]);
         return;
       }
+
+      // 4. RESISTOR (10Ω–100kΩ)
+      if (upper.includes('RESISTOR')) {
+        const mR = detail.match(/R\s*=\s*([\d.]+)\s*(kOhm|MOhm|Ohm|kΩ|MΩ|Ω)/i);
+        const rNum = mR ? parseFloat(mR[1]) : 4.7;
+        const rUnitRaw = mR ? mR[2] : 'kOhm';
+        const uLow = rUnitRaw.toLowerCase();
+        const rOhm = uLow.startsWith('m') ? rNum * 1e6 : (uLow.startsWith('k') ? rNum * 1e3 : rNum);
+        const rDisp = !mR ? (isPass ? 'OK' : 'FAULT')
+          : (rOhm >= 1000 ? `${(rOhm / 1000).toFixed(rOhm >= 100000 ? 1 : 2)} kΩ` : `${Math.round(rOhm)} Ω`);
+        const { b4, b5 } = calcResistorBands(isPass ? rOhm : 1000);
+
+        el('visPkgBadge').textContent = 'Axial 4/5-Band';
+        el('visPinSummary').textContent = 'ZIF 15 ↔ ZIF 16 (Không phân cực)';
+        el('visSvgContainer').innerHTML = renderResistorSvg(rOhm, isPass ? `R = ${rDisp}` : (upper.includes('SHORT') ? 'SHORTED (<5 Ω)' : 'OPEN / >100 kΩ'), isPass);
+        setVisMetrics(
+          ['Điện trở R', rDisp],
+          ['Mã 4 vạch (5%)', isPass ? b4.map(b => b.name).join('-') : 'N/A'],
+          ['Mã 5 vạch (1%)', isPass ? b5.map(b => b.name).join('-') : 'N/A']
+        );
+
+        const ivPts = [];
+        const rEff = isPass ? Math.max(rOhm, 1) : (upper.includes('SHORT') ? 5 : 1e7);
+        const useMicroA = rEff >= 50000;
+        const iMult = useMicroA ? 1e6 : 1e3;
+        const iUnit = useMicroA ? 'µA' : 'mA';
+        for (let k = 0; k <= 25; k++) {
+          const v = k * 0.2;
+          ivPts.push({ x: Number(v.toFixed(2)), y: Number(((v / rEff) * iMult).toFixed(3)) });
+        }
+        const iAt333 = Number(((3.33 / rEff) * iMult).toFixed(3));
+
+        const pPts = [], pLimit = [{ x: 0, y: 250 }, { x: 12, y: 250 }];
+        for (let k = 0; k <= 24; k++) {
+          const v = k * 0.5;
+          pPts.push({ x: v, y: Number((((v * v) / rEff) * 1000).toFixed(2)) });
+        }
+
+        setCurveTabs(
+          [
+            {
+              label: `Định luật Ohm I–V (${iUnit})`,
+              title: `Đặc tuyến tuyến tính I–V (R = ${rDisp})`,
+              xLabel: 'Điện áp V (V)', yLabel: `Dòng điện I (${iUnit})`,
+              datasets: [
+                { label: `I = V / R (${iUnit})`, data: ivPts, borderColor: isPass ? '#fbbf24' : '#f43f5e', borderWidth: 2.6, pointRadius: 0, fill: true, backgroundColor: isPass ? 'rgba(251,191,36,0.12)' : 'rgba(244,63,94,0.12)' },
+                ...(isPass ? [{ label: `Điểm test 3.33V (${iAt333} ${iUnit})`, data: [{ x: 3.33, y: iAt333 }], borderColor: '#34d399', backgroundColor: '#10b981', pointRadius: 6, showLine: false }] : [])
+              ]
+            },
+            {
+              label: 'Công suất P = V²/R (mW)',
+              title: `Công suất tiêu tán trên R = ${rDisp} (so với mức 1/4W)`,
+              xLabel: 'Điện áp đặt lên R (V)', yLabel: 'Công suất P (mW)',
+              datasets: [
+                { label: 'P = V²/R (mW)', data: pPts, borderColor: '#38bdf8', borderWidth: 2.5, pointRadius: 0, fill: true, backgroundColor: 'rgba(56,189,248,0.12)' },
+                { label: 'Giới hạn trở 1/4W (250 mW)', data: pLimit, borderColor: '#f43f5e', borderDash: [6, 4], borderWidth: 1.8, pointRadius: 0 }
+              ]
+            }
+          ],
+          `Cầu chia áp R72 = 1 kΩ (+12.35V) trên ZIF 15 ↔ ZIF 16 (GND), đã bù song song cầu chia 110 kΩ của PA1. Chuẩn nhất dải 10 Ω – 50 kΩ.`
+        );
+        return;
+      }
       
-      // 4. NE555 TIMER (2 Tabs: Square Wave OUT + Capacitor VC vs OUT Sync)
+      // 5. NE555 TIMER (2 Tabs: Square Wave OUT + Capacitor VC vs OUT Sync)
       if (upper.includes('555')) {
         const mVoh = detail.match(/VOH\s*=\s*([\d.]+)\s*V/i);
         const mVol = detail.match(/VOL\s*=\s*([\d.]+)\s*V/i);
@@ -1777,7 +1907,7 @@
         return;
       }
 
-      // 5. BJT (NPN / PNP) — 3 Tabs: Output IC-VCE Family, Input IB-VBE, PN Junction Status
+      // 6. BJT (NPN / PNP) — 3 Tabs: Output IC-VCE Family, Input IB-VBE, PN Junction Status
       if (upper.includes('BJT') || upper.includes('NPN') || upper.includes('PNP')) {
         const bjtType = upper.includes('PNP') ? 'PNP' : 'NPN';
         const mPin = detail.match(/5=([BCE])\s+6=([BCE])\s+7=([BCE])/i);
@@ -2022,7 +2152,7 @@
         return;
       }
 
-      // 6. PC817 OPTOCOUPLER — 2 Tabs: Input LED vs Output BJT Timing Waveform + Bar Comparison
+      // 7. PC817 OPTOCOUPLER — 2 Tabs: Input LED vs Output BJT Timing Waveform + Bar Comparison
       if (upper.includes('PC817')) {
         const mTon = detail.match(/ton\s*=\s*([\d.]+)\s*us/i);
         const mToff = detail.match(/toff\s*=\s*([\d.]+)\s*us/i);
@@ -2120,7 +2250,7 @@
         return;
       }
 
-      // 7. UC384x / UC284x PWM CONTROLLER — 2 Tabs: VCC Sweep -> UVLO/VREF + PWM & RT/CT Waveform
+      // 8. UC384x / UC284x PWM CONTROLLER — 2 Tabs: VCC Sweep -> UVLO/VREF + PWM & RT/CT Waveform
       if (upper.includes('UC384') || upper.includes('UC284')) {
         const mUvlo = detail.match(/UVLO\s*=\s*([\d.]+)\s*V/i);
         const uvlo = mUvlo ? parseFloat(mUvlo[1]) : (isPass ? 8.26 : 0);
@@ -2217,7 +2347,7 @@
         return;
       }
 
-      // 7. TL082 / TL084 OP-AMP — 2 Tabs: Input/Output Comparator Waveform + Per-OP Status
+      // 9. TL082 / TL084 OP-AMP — 2 Tabs: Input/Output Comparator Waveform + Per-OP Status
       if (upper.includes('TL08')) {
         const isQuad = upper.includes('TL084');
         const key = isQuad ? 'TL084' : 'TL082';
@@ -2303,7 +2433,7 @@
         return;
       }
 
-      // 8. 74HCxx LOGIC IC — 2 Tabs: Stacked Logic Analyzer Timing Diagram (Truth Table A,B -> Y) + Gate Status
+      // 10. 74HCxx LOGIC IC — 2 Tabs: Stacked Logic Analyzer Timing Diagram (Truth Table A,B -> Y) + Gate Status
       let hcKey = '74HC00';
       if (upper.includes('74HC02')) hcKey = '74HC02';
       else if (upper.includes('74HC04')) hcKey = '74HC04';
