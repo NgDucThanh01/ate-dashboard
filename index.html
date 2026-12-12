@@ -2757,7 +2757,7 @@
                   historyList[0].d === item.d;
                 if (!dup) {
                   historyList.unshift(item);
-                  if (historyList.length > 50) historyList.pop();
+                  if (historyList.length > 200) historyList.pop();
                   selectedItem = item;
                   renderAll();
                   clearRemotePending(`Nhận kết quả: ${item.ic} (${item.r})`);
