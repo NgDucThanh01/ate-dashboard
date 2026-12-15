@@ -1177,26 +1177,51 @@
       return RES_COLORS[Math.max(0, Math.min(9, exp))];
     }
 
-    function calcResistorBands(rOhm) {
+    const E24_BASE = [10, 11, 12, 13, 15, 16, 18, 20, 22, 24, 27, 30, 33, 36, 39, 43, 47, 51, 56, 62, 68, 75, 82, 91];
+
+    function snapToE24(rOhm) {
       const r = Math.max(1, rOhm);
-      let exp4 = Math.floor(Math.log10(r)) - 1;
-      let sig4 = Math.round(r / Math.pow(10, exp4));
+      const dec = Math.floor(Math.log10(r)) - 1;
+      let bestVal = r, bestErr = Infinity;
+      for (let d = dec - 1; d <= dec + 1; d++) {
+        const mult = Math.pow(10, d);
+        for (const base of E24_BASE) {
+          const cand = base * mult;
+          const err = Math.abs(Math.log(r / cand));
+          if (err < bestErr) { bestErr = err; bestVal = cand; }
+        }
+      }
+      return bestVal;
+    }
+
+    function formatOhmShort(rOhm) {
+      if (rOhm >= 1e6) return `${Number((rOhm / 1e6).toPrecision(3))} MΩ`;
+      if (rOhm >= 1e3) return `${Number((rOhm / 1e3).toPrecision(3))} kΩ`;
+      return `${Number(rOhm.toPrecision(3))} Ω`;
+    }
+
+    function calcResistorBands(rOhm) {
+      const rStd = snapToE24(rOhm);
+      let exp4 = Math.floor(Math.log10(rStd)) - 1;
+      let sig4 = Math.round(rStd / Math.pow(10, exp4));
       if (sig4 >= 100) { sig4 = 10; exp4 += 1; }
       if (sig4 < 10)   { sig4 = 10; exp4 -= 1; }
       const b4 = [RES_COLORS[Math.floor(sig4 / 10)], RES_COLORS[sig4 % 10], getMultColor(exp4), RES_GOLD];
 
-      let exp5 = Math.floor(Math.log10(r)) - 2;
-      let sig5 = Math.round(r / Math.pow(10, exp5));
+      let exp5 = Math.floor(Math.log10(rStd)) - 2;
+      let sig5 = Math.round(rStd / Math.pow(10, exp5));
       if (sig5 >= 1000) { sig5 = 100; exp5 += 1; }
       if (sig5 < 100)   { sig5 = 100; exp5 -= 1; }
       const b5 = [RES_COLORS[Math.floor(sig5 / 100)], RES_COLORS[Math.floor((sig5 % 100) / 10)], RES_COLORS[sig5 % 10], getMultColor(exp5), RES_COLORS[1]];
-      return { b4, b5 };
+      return { b4, b5, rStd };
     }
 
     function renderResistorSvg(rOhm, rLabel, isPass) {
       const stroke = isPass ? '#10b981' : '#f43f5e';
       const cls = isPass ? '' : 'pin-fail-pulse';
-      const { b4, b5 } = calcResistorBands(isPass ? rOhm : 1000);
+      const { b4, b5, rStd } = calcResistorBands(isPass ? rOhm : 1000);
+      const devPct = isPass && rStd > 0 ? ((rOhm - rStd) / rStd) * 100 : 0;
+      const titleTxt = isPass ? `${rLabel}  (Chuẩn ~${formatOhmShort(rStd)}, ${devPct >= 0 ? '+' : ''}${devPct.toFixed(1)}%)` : rLabel;
       const drawBody = (y, bodyFill, bodyStroke, bands, bandXs, tag) => `
         <line x1="28" y1="${y}" x2="90" y2="${y}" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
         <line x1="250" y1="${y}" x2="312" y2="${y}" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
@@ -1206,7 +1231,7 @@
       `;
       return `
         <svg viewBox="0 0 340 205" class="w-full h-full max-h-[225px]">
-          <text x="170" y="16" text-anchor="middle" fill="${isPass ? '#fbbf24' : '#fda4af'}" font-size="13" font-weight="700" font-family="monospace">${rLabel}</text>
+          <text x="170" y="16" text-anchor="middle" fill="${isPass ? '#fbbf24' : '#fda4af'}" font-size="11.5" font-weight="700" font-family="monospace">${titleTxt}</text>
           <circle cx="24" cy="54" r="5" fill="#0f172a" stroke="${stroke}" stroke-width="2"/>
           <circle cx="316" cy="54" r="5" fill="#0f172a" stroke="${stroke}" stroke-width="2"/>
           <text x="24" y="38" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="monospace">ZIF15</text>
