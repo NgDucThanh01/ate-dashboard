@@ -1232,24 +1232,46 @@
       `;
     }
 
-    function renderCapSvg(capText, leakText, isPass) {
+    function renderCapSvg(capText, leakText, isPass, isNonPolar = false) {
       const stroke = isPass ? '#10b981' : '#f43f5e';
       const cls = isPass ? '' : 'pin-fail-pulse';
+      if (isNonPolar) {
+        return `
+          <svg viewBox="0 0 340 190" class="w-full h-full max-h-[215px]">
+            <text x="170" y="18" text-anchor="middle" fill="${isPass ? '#2dd4bf' : '#fda4af'}" font-size="12.5" font-weight="700" font-family="monospace">TỤ KHÔNG PHÂN CỰC • ${capText}</text>
+            <rect x="112" y="38" width="116" height="80" rx="22" fill="#d97706" fill-opacity="0.22" stroke="${stroke}" stroke-width="2.5" class="${cls}"/>
+            <line x1="158" y1="54" x2="158" y2="102" stroke="#f8fafc" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="182" y1="54" x2="182" y2="102" stroke="#f8fafc" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="126" y1="78" x2="158" y2="78" stroke="#94a3b8" stroke-width="2.2"/>
+            <line x1="182" y1="78" x2="214" y2="78" stroke="#94a3b8" stroke-width="2.2"/>
+            <text x="170" y="135" text-anchor="middle" fill="#cbd5e1" font-size="10.5" font-family="monospace">${capText} • ${leakText}</text>
+            <line x1="145" y1="118" x2="145" y2="162" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="195" y1="118" x2="195" y2="162" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round"/>
+            <circle cx="145" cy="166" r="5" fill="#0f172a" stroke="${stroke}" stroke-width="2"/>
+            <circle cx="195" cy="166" r="5" fill="#0f172a" stroke="${stroke}" stroke-width="2"/>
+            <text x="118" y="169" text-anchor="end" fill="#94a3b8" font-size="10.5" font-weight="700" font-family="monospace">ZIF 24</text>
+            <text x="222" y="169" text-anchor="start" fill="#94a3b8" font-size="10.5" font-weight="700" font-family="monospace">ZIF 25</text>
+            <text x="170" y="185" text-anchor="middle" fill="#64748b" font-size="9.5" font-family="monospace">Không phân cực (cắm bất kỳ chiều nào) • Số liệu đo thực RC</text>
+          </svg>
+        `;
+      }
       return `
-        <svg viewBox="0 0 420 220" class="w-full max-w-[420px] h-auto select-none">
-          <rect x="165" y="128" width="8" height="44" rx="2" fill="#94a3b8" />
-          <rect x="247" y="128" width="8" height="44" rx="2" fill="#94a3b8" />
-          <circle cx="169" cy="172" r="7.5" fill="${stroke}" class="${cls}" />
-          <circle cx="251" cy="172" r="7.5" fill="${stroke}" class="${cls}" />
-          <rect x="135" y="28" width="150" height="102" rx="16" fill="#0f172a" stroke="${stroke}" stroke-width="2.5" />
-          <rect x="255" y="30" width="24" height="98" rx="4" fill="#cbd5e1" opacity="0.85" />
-          <text x="267" y="62" text-anchor="middle" fill="#0f172a" font-size="18" font-weight="900">-</text>
-          <text x="267" y="106" text-anchor="middle" fill="#0f172a" font-size="18" font-weight="900">-</text>
-          <text x="195" y="72" text-anchor="middle" fill="#f8fafc" font-size="16" font-weight="700" font-family="monospace">${escapeHtml(capText)}</text>
-          <text x="195" y="96" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="600" font-family="monospace">${escapeHtml(leakText)}</text>
-          <text x="148" y="194" text-anchor="middle" fill="#f8fafc" font-size="11.5" font-weight="700" font-family="monospace">+ ZIF 24 (PC1)</text>
-          <text x="272" y="194" text-anchor="middle" fill="#94a3b8" font-size="11.5" font-weight="700" font-family="monospace">- ZIF 25 (GND)</text>
-          <text x="210" y="213" text-anchor="middle" fill="#64748b" font-size="10" font-family="monospace">Mô hình tương đương:  L(ESL) ──┤├── R(ESR)</text>
+        <svg viewBox="0 0 340 190" class="w-full h-full max-h-[215px]">
+          <text x="170" y="18" text-anchor="middle" fill="${isPass ? '#2dd4bf' : '#fda4af'}" font-size="12.5" font-weight="700" font-family="monospace">TỤ ĐIỆN HÓA • ${capText}</text>
+          <rect x="115" y="34" width="110" height="92" rx="10" fill="#1e293b" stroke="${stroke}" stroke-width="2.5" class="${cls}"/>
+          <rect x="195" y="36" width="28" height="88" rx="4" fill="#cbd5e1" opacity="0.88"/>
+          <text x="209" y="64" text-anchor="middle" fill="#0f172a" font-size="18" font-weight="900">−</text>
+          <text x="209" y="92" text-anchor="middle" fill="#0f172a" font-size="18" font-weight="900">−</text>
+          <text x="209" y="116" text-anchor="middle" fill="#0f172a" font-size="18" font-weight="900">−</text>
+          <text x="155" y="76" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="700" font-family="monospace">${capText}</text>
+          <text x="155" y="98" text-anchor="middle" fill="#94a3b8" font-size="10.5" font-family="monospace">${leakText}</text>
+          <line x1="145" y1="126" x2="145" y2="162" stroke="#10b981" stroke-width="4" stroke-linecap="round"/>
+          <line x1="195" y1="126" x2="195" y2="156" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="145" cy="166" r="5" fill="#0f172a" stroke="#10b981" stroke-width="2"/>
+          <circle cx="195" cy="166" r="5" fill="#0f172a" stroke="#94a3b8" stroke-width="2"/>
+          <text x="118" y="169" text-anchor="end" fill="#34d399" font-size="10.5" font-weight="700" font-family="monospace">ZIF 24 (+)</text>
+          <text x="222" y="169" text-anchor="start" fill="#cbd5e1" font-size="10.5" font-weight="700" font-family="monospace">ZIF 25 (−/GND)</text>
+          <text x="170" y="185" text-anchor="middle" fill="#64748b" font-size="9.5" font-family="monospace">Phân cực: (+)→24, (−)→25 | Tụ hóa NP: chiều nào cũng được</text>
         </svg>
       `;
     }
@@ -1732,110 +1754,64 @@
         const capStr = mC ? `${capVal} ${capUnit}` : (isPass ? 'OK' : 'FAULT');
         const uLow = capUnit.toLowerCase();
         const cFarad = uLow === 'pf' ? capVal * 1e-12 : (uLow === 'nf' ? capVal * 1e-9 : capVal * 1e-6);
+        const isNonPolar = (uLow === 'pf' || uLow === 'nf');
 
-        // Mô hình ESL & ESR theo giá trị tụ C và độ rò đo được
-        const eslH = cFarad < 1e-7 ? 2e-9 : (cFarad < 2e-6 ? 8e-9 : 15e-9);
-        const esrMin = (cFarad < 1e-7 ? 0.08 : (cFarad < 2e-6 ? 0.16 : 0.22)) + leakPct * 0.02;
-        const srfHz = cFarad > 0 ? 1 / (2 * Math.PI * Math.sqrt(eslH * cFarad)) : 1e6;
-        const useMHz = srfHz >= 1e6;
-        const fScale = useMHz ? 1e6 : 1e3;
-        const fUnit = useMHz ? 'MHz' : 'kHz';
-        const srfDisp = srfHz / fScale;
-        const srfStr = srfDisp >= 100 ? `${srfDisp.toFixed(0)} ${fUnit}` : `${srfDisp.toFixed(2)} ${fUnit}`;
+        const R_CHARGE = (uLow === 'pf') ? 41000.0 : 1035.0;
+        const V_DD = 3.33;
+        const tauSec = cFarad * R_CHARGE;
+        const useUs = tauSec < 1e-3;
+        const tScale = useUs ? 1e6 : 1e3;
+        const tUnit = useUs ? 'µs' : 'ms';
+        const tauDisp = tauSec * tScale;
+        const tauStr = tauSec >= 1 ? `${tauSec.toFixed(2)} s` : `${tauDisp >= 100 ? tauDisp.toFixed(0) : tauDisp.toFixed(1)} ${tUnit}`;
 
-        el('visPkgBadge').textContent = uLow === 'pf' ? 'Ceramic (pF)' : 'Auto Capacitor';
-        el('visPinSummary').textContent = 'ZIF 24 (+) | ZIF 25 (-/GND)';
-        el('visSvgContainer').innerHTML = renderCapSvg(capStr, isPass ? `SRF ≈ ${srfStr}` : 'FAULT', isPass);
-        setVisMetrics(['Điện dung C', capStr], ['Cộng hưởng SRF', isPass ? srfStr : 'N/A'], ['ESR ước tính', isPass ? `${esrMin.toFixed(2)} Ω` : `Leak ${leakPct}%`]);
+        const iMaxScale = (uLow === 'pf') ? 1e6 : 1e3;
+        const iUnit = (uLow === 'pf') ? 'µA' : 'mA';
+        const iMax = (V_DD / R_CHARGE) * iMaxScale;
 
-        // Tab 1: Đồ thị Log-Log Tổng trở |Z| & ESR theo Tần số (quanh điểm SRF)
-        const fMin = srfHz * 0.01;
-        const fMax = srfHz * 20;
-        const zPts = [], esrDielecPts = [], esrResPts = [], capAsymPts = [], indAsymPts = [];
-        const N = 80;
-        for (let i = 0; i <= N; i++) {
-          const f = fMin * Math.pow(fMax / fMin, i / N);
-          const fx = Number((f / fScale).toPrecision(4));
-          const xc = 1 / (2 * Math.PI * f * Math.max(cFarad, 1e-12));
-          const xl = 2 * Math.PI * f * eslH;
-          const esrF = esrMin * (1 + 0.35 * Math.pow(srfHz / f, 0.45) * (f < srfHz ? 1 : 0) + 0.55 * Math.pow(f / srfHz, 0.55) * (f >= srfHz ? 1 : 0));
-          const zVal = isPass
-            ? Math.sqrt(esrF * esrF + (xl - xc) * (xl - xc))
-            : (upper.includes('SHORT') ? 0.12 : 95);
+        el('visPkgBadge').textContent = isNonPolar ? 'Non-Polar (pF/nF)' : 'Electrolytic / NP';
+        el('visPinSummary').textContent = isNonPolar ? 'ZIF 24 ↔ ZIF 25 (Không phân cực)' : 'ZIF 24 (+) | ZIF 25 (−/GND)';
+        el('visSvgContainer').innerHTML = renderCapSvg(capStr, isPass ? `Leak 100ms: ${leakPct}%` : 'FAULT', isPass, isNonPolar);
+        setVisMetrics(
+          ['Điện dung đo thực', capStr],
+          ['Tụt áp rò (100ms)', isPass ? `${leakPct}%` : (upper.includes('LEAK') ? '>15% (RÒ)' : 'N/A')],
+          ['Hằng số τ = R·C', isPass ? tauStr : 'N/A']
+        );
 
-          if (zVal >= 0.05 && zVal <= 200) zPts.push({ x: fx, y: Number(zVal.toPrecision(4)) });
-          if (isPass) {
-            if (f <= srfHz && esrF >= 0.05 && esrF <= 200) esrDielecPts.push({ x: fx, y: Number(esrF.toPrecision(4)) });
-            if (f >= srfHz && esrF >= 0.05 && esrF <= 200) esrResPts.push({ x: fx, y: Number(esrF.toPrecision(4)) });
-            if (xc >= 0.08 && xc <= 120) capAsymPts.push({ x: fx, y: Number(xc.toPrecision(4)) });
-            if (xl >= 0.08 && xl <= 120) indAsymPts.push({ x: fx, y: Number(xl.toPrecision(4)) });
-          }
-        }
-        const srfX = Number(srfDisp.toPrecision(4));
-        const srfLine = [{ x: srfX, y: 0.08 }, { x: srfX, y: 120 }];
-
-        // Tab 2: Đáp ứng nạp RC (Vc & Ic)
+        const tMax = Math.max(tauDisp * 5, 0.5);
         const vPts = [], iPts = [];
         for (let k = 0; k <= 50; k++) {
-          const xTau = k * 0.1;
-          const vc = isPass ? 3.33 * (1 - Math.exp(-xTau)) : (upper.includes('SHORT') ? 0.02 : 3.33);
-          const ic = isPass ? (3.33 / 1.035) * Math.exp(-xTau) : (upper.includes('SHORT') ? 3.22 : 0);
-          vPts.push({ x: Number(xTau.toFixed(2)), y: Number(vc.toFixed(2)) });
-          iPts.push({ x: Number(xTau.toFixed(2)), y: Number(ic.toFixed(2)) });
+          const tVal = (tMax * k) / 50;
+          const xRatio = tauDisp > 0 ? (tVal / tauDisp) : 5;
+          const v = isPass ? V_DD * (1 - Math.exp(-xRatio)) : (upper.includes('SHORT') ? 0.05 : V_DD);
+          const iCur = isPass ? iMax * Math.exp(-xRatio) : (upper.includes('SHORT') ? iMax : 0);
+          vPts.push({ x: Number(tVal.toFixed(2)), y: Number(v.toFixed(3)) });
+          iPts.push({ x: Number(tVal.toFixed(2)), y: Number(iCur.toFixed(3)) });
         }
 
-        setVisCharts([
-          {
-            label: 'Tổng trở |Z| & ESR (SRF)',
-            title: `Đặc tuyến Tổng trở |Z| & ESR theo Tần số • C = ${capStr} (SRF ≈ ${srfStr})`,
-            subtitle: isPass ? 'Vùng dung tính (1/2πfC) ← SRF → Vùng cảm tính (2πf·ESL) • Mô hình L–C–R' : 'Tụ chập / hở — mất điểm cộng hưởng SRF',
-            config: {
-              type: 'scatter',
-              data: {
-                datasets: [
-                  { label: 'Tổng trở |Z| (Ω)', data: zPts, showLine: true, borderColor: isPass ? '#f8fafc' : '#f43f5e', borderWidth: 2.4, pointRadius: 0 },
-                  ...(isPass ? [
-                    { label: 'Tiệm cận 1/(2πfC) & 2πfL', data: [...capAsymPts, { x: null, y: null }, ...indAsymPts], showLine: true, borderColor: 'rgba(148,163,184,0.45)', borderDash: [4, 4], borderWidth: 1.2, pointRadius: 0 },
-                    { label: 'Dielectric loss (ESR thấp)', data: esrDielecPts, showLine: true, borderColor: '#f43f5e', borderDash: [5, 3], borderWidth: 1.8, pointRadius: 0 },
-                    { label: 'Resistive loss (ESR cao)', data: esrResPts, showLine: true, borderColor: '#38bdf8', borderDash: [5, 3], borderWidth: 1.8, pointRadius: 0 },
-                    { label: `SRF (${srfStr})`, data: srfLine, showLine: true, borderColor: '#fbbf24', borderDash: [7, 5], borderWidth: 2, pointRadius: 0 },
-                    { label: `Điểm SRF (${esrMin.toFixed(2)}Ω)`, data: [{ x: srfX, y: Number(esrMin.toFixed(3)) }], backgroundColor: '#fbbf24', borderColor: '#fff', borderWidth: 2, pointRadius: 5 }
-                  ] : [])
-                ]
-              },
-              options: {
-                responsive: true, maintainAspectRatio: false,
-                plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 9.5 }, boxWidth: 10 } } },
-                scales: {
-                  x: { type: 'logarithmic', title: { display: true, text: `Frequency (${fUnit}) — Log`, color: '#94a3b8', font: { size: 10 } }, ticks: { color: '#94a3b8', font: { size: 9 } }, grid: { color: 'rgba(148,163,184,0.12)' } },
-                  y: { type: 'logarithmic', min: 0.08, max: 120, title: { display: true, text: '|Z|, ESR (Ω) — Log', color: '#94a3b8', font: { size: 10 } }, ticks: { color: '#94a3b8', font: { size: 9 } }, grid: { color: 'rgba(148,163,184,0.12)' } }
-                }
-              }
+        setCurveTabs(
+          [
+            {
+              label: 'Đường nạp áp thực Vc(t)',
+              title: `Đường nạp thực tế qua R = ${uLow === 'pf' ? '41 kΩ' : '1035 Ω'} (C = ${capStr}, τ = ${tauStr})`,
+              xLabel: `Thời gian nạp thực t (${tUnit})`, yLabel: 'Điện áp trên tụ Vc (V)',
+              datasets: [
+                { label: 'Vc(t) = 3.33·(1 − e^(−t/τ)) (V)', data: vPts, borderColor: isPass ? '#10b981' : '#f43f5e', borderWidth: 2.6, pointRadius: 0, fill: true, backgroundColor: isPass ? 'rgba(16,185,129,0.14)' : 'rgba(244,63,94,0.14)' },
+                ...(isPass ? [{ label: `Điểm ngưỡng đo 63.2% (2.105V @ ${tauStr})`, data: [{ x: Number(tauDisp.toFixed(2)), y: 2.105 }], borderColor: '#f59e0b', backgroundColor: '#f59e0b', pointRadius: 6, showLine: false }] : [])
+              ]
+            },
+            {
+              label: `Dòng nạp thực Ic(t) (${iUnit})`,
+              title: `Dòng nạp thực tế từ PC1 qua R = ${uLow === 'pf' ? '41 kΩ' : '1035 Ω'} (I_max = ${iMax.toFixed(2)} ${iUnit})`,
+              xLabel: `Thời gian nạp thực t (${tUnit})`, yLabel: `Dòng nạp Ic (${iUnit})`,
+              datasets: [
+                { label: `Ic(t) = ${iMax.toFixed(2)}·e^(−t/τ) (${iUnit})`, data: iPts, borderColor: '#38bdf8', borderWidth: 2.5, pointRadius: 0, fill: true, backgroundColor: 'rgba(56,189,248,0.14)' },
+                ...(isPass ? [{ label: `Tại t = τ (${(iMax * 0.368).toFixed(2)} ${iUnit})`, data: [{ x: Number(tauDisp.toFixed(2)), y: Number((iMax * 0.368).toFixed(3)) }], borderColor: '#fbbf24', backgroundColor: '#fbbf24', pointRadius: 6, showLine: false }] : [])
+              ]
             }
-          },
-          {
-            label: 'Đáp ứng nạp RC (Vc & Ic)',
-            title: 'Đáp ứng nạp tụ theo thời gian (ZIF 24-25 • R = 1.035 kΩ)',
-            subtitle: isPass ? 'Vc(t) đạt 63.2% (2.10V) tại 1τ • Dòng Ic(t) giảm mũ về 0' : 'Tụ chập / hở hoặc rò cao',
-            config: {
-              type: 'scatter',
-              data: {
-                datasets: [
-                  { label: 'Áp nạp Vc (V)', data: vPts, showLine: true, borderColor: isPass ? '#10b981' : '#f43f5e', backgroundColor: 'rgba(16,185,129,0.10)', fill: true, borderWidth: 2.2, pointRadius: 0 },
-                  { label: 'Dòng nạp Ic (mA)', data: iPts, showLine: true, borderColor: '#fbbf24', borderDash: [4, 3], borderWidth: 1.8, pointRadius: 0 }
-                ]
-              },
-              options: {
-                responsive: true, maintainAspectRatio: false,
-                plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 10 }, boxWidth: 10 } } },
-                scales: {
-                  x: { type: 'linear', min: 0, max: 5, title: { display: true, text: 'Thời gian (t / τ)', color: '#94a3b8', font: { size: 10 } }, ticks: { color: '#94a3b8', font: { size: 9.5 } }, grid: { color: 'rgba(148,163,184,0.1)' } },
-                  y: { min: 0, max: 3.6, title: { display: true, text: 'Vc (V) / Ic (mA)', color: '#94a3b8', font: { size: 10 } }, ticks: { color: '#94a3b8', font: { size: 9.5 } }, grid: { color: 'rgba(148,163,184,0.1)' } }
-                }
-              }
-            }
-          }
-        ]);
+          ],
+          `Đo thực tế trên ZIF 24(+) [PC1] & ZIF 25(−) [PE8]: tự chọn dải 50pF–4700µF (phân cực & không phân cực), đếm chu kỳ nạp DWT 168MHz + đo rò áp thực sau 100ms.`
+        );
         return;
       }
 
