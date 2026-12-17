@@ -437,7 +437,7 @@
             <h1 class="text-base sm:text-lg font-bold text-white">ATE IC Test Board</h1>
             <span id="badgeMode" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">LIVE MQTT</span>
           </div>
-          <p id="subBrokerInfo" class="text-xs text-slate-400">Cloud Telemetry Dashboard · HCM-UTE</p>
+          <p id="subBrokerInfo" class="text-xs text-slate-400">Chế độ xem thử dữ liệu mẫu · HCM-UTE</p>
         </div>
       </div>
 
@@ -2907,7 +2907,7 @@
       isDemoMode = demo;
       el('loginView').classList.add('hidden');
       el('dashboardView').classList.remove('hidden');
-      el('subBrokerInfo').textContent = demo ? 'Demo Mode · Simulated Data' : 'Cloud Telemetry Dashboard · HCM-UTE';
+      el('subBrokerInfo').textContent = demo ? 'Demo Mode · Simulated Data' : 'Chế độ xem thử dữ liệu mẫu · HCM-UTE';
       clearRemotePending('Sẵn sàng nhận lệnh');
       updateZifHint();
       if (demo) {
