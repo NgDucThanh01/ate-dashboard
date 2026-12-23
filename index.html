@@ -2933,6 +2933,10 @@
           mqttClient.subscribe([TOPICS.status, TOPICS.log, TOPICS.history], (err) => {
             if (err) showToast('Lỗi subscribe topic: ' + err.message, 'error');
           });
+          const vn = new Date(Date.now() + 7 * 3600000);
+          const p = n => String(n).padStart(2, '0');
+          const syncMsg = `SYNC_TIME|${p(vn.getUTCHours())}:${p(vn.getUTCMinutes())}:${p(vn.getUTCSeconds())}|${p(vn.getUTCDate())}/${p(vn.getUTCMonth() + 1)}/${String(vn.getUTCFullYear()).slice(-2)}`;
+          mqttClient.publish(TOPICS.cmd, syncMsg);
         });
 
         mqttClient.on('message', (topic, payload) => {
@@ -2941,7 +2945,6 @@
             if (topic === TOPICS.status) {
               const st = JSON.parse(text);
               setBoardStatus(Boolean(st.online), st.ssid || '—', st.ip || '—');
-              if (st.time) syncClockFromHmi(st.time);
             } else if (topic === TOPICS.history) {
               const arr = JSON.parse(text);
               if (Array.isArray(arr)) {
@@ -3128,7 +3131,7 @@
       }
     }
     function updateLiveClock() {
-      const vn = new Date(Date.now() + clockOffsetMs + 7 * 3600000);
+      const vn = new Date(Date.now() + 7 * 3600000);
       const p = n => String(n).padStart(2, '0');
       const str = `${vn.getUTCFullYear()}-${p(vn.getUTCMonth() + 1)}-${p(vn.getUTCDate())} ${p(vn.getUTCHours())}:${p(vn.getUTCMinutes())}:${p(vn.getUTCSeconds())}`;
       const tEl = el('latestTime');
