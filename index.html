@@ -1478,61 +1478,39 @@
         el('visPkgBadge').textContent = 'DO-41 Auto A/K';
         el('visPinSummary').textContent = isPass ? (isRev ? '5=K | 6=A (ZIF 5-6)' : '5=A | 6=K (ZIF 5-6)') : 'ZIF 5-6 (FAULT)';
         el('visSvgContainer').innerHTML = renderAutoDiodeSvg(isRev, dirText, isPass);
-        setVisMetrics(['Chân phát hiện', dirText], ['Chiều 5→6', c56 ? 'DẪN' : 'CHẶN'], ['Chiều 6→5', c65 ? 'DẪN' : 'CHẶN']);
-
-        const biIv = [];
-        for (let v = -3.5; v <= 1.5; v += 0.1) {
-          let curr = 0;
-          if (isPass) {
-            curr = v > 0.55 ? Math.min(15, 0.35 * Math.exp((v - 0.55) * 9.5)) : 0;
-          } else if (isShort) {
-            curr = Math.max(-15, Math.min(15, v * 8));
-          }
-          biIv.push({ x: Number(v.toFixed(2)), y: Number(curr.toFixed(2)) });
-        }
+        setVisMetrics(['Chân phát hiện', dirText], ['Chiều 5→6', c56 ? 'DẪN (1)' : 'CHẶN (0)'], ['Chiều 6→5', c65 ? 'DẪN (1)' : 'CHẶN (0)']);
 
         setVisCharts([
           {
-            label: 'Đặc tuyến Dòng–Áp (I–V)',
-            title: `Đặc tuyến Dòng & Áp 2 chiều (${dirText})`,
-            subtitle: isPass ? 'Phân cực thuận dẫn mạnh (Vf ≈ 0.65V) • Phân cực ngược khóa dòng (Ir ≈ 0)' : (isShort ? 'Chập thông 2 chiều (Shorted)' : 'Đứt mạch / Không có linh kiện'),
-            config: {
-              type: 'scatter',
-              data: {
-                datasets: [
-                  { label: 'Đặc tuyến I_D(V_AK)', data: biIv, showLine: true, borderColor: isPass ? '#10b981' : '#f43f5e', backgroundColor: isPass ? 'rgba(16,185,129,0.12)' : 'rgba(244,63,94,0.12)', fill: true, borderWidth: 2.2, pointRadius: 0, tension: 0.2 },
-                  ...(isPass ? [
-                    { label: 'Điểm thuận (Vf≈0.68V)', data: [{ x: 0.68, y: 1.2 }], backgroundColor: '#38bdf8', borderColor: '#fff', borderWidth: 2, pointRadius: 6 },
-                    { label: 'Điểm chặn ngược (-3.33V, 0mA)', data: [{ x: -3.33, y: 0 }], backgroundColor: '#fbbf24', borderColor: '#fff', borderWidth: 2, pointRadius: 5 }
-                  ] : [])
-                ]
-              },
-              options: {
-                responsive: true, maintainAspectRatio: false,
-                plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 10 }, boxWidth: 10 } } },
-                scales: {
-                  x: { type: 'linear', min: -3.5, max: 1.5, title: { display: true, text: 'Điện áp V_AK (V)', color: '#94a3b8', font: { size: 10 } }, ticks: { color: '#94a3b8', font: { size: 9.5 } }, grid: { color: 'rgba(148,163,184,0.1)' } },
-                  y: { min: -16, max: 16, title: { display: true, text: 'Dòng điện I_D (mA)', color: '#94a3b8', font: { size: 10 } }, ticks: { color: '#94a3b8', font: { size: 9.5 } }, grid: { color: 'rgba(148,163,184,0.1)' } }
-                }
-              }
-            }
-          },
-          {
-            label: 'Áp & Dòng 2 chiều (5↔6)',
-            title: 'Đáp ứng Áp đầu đo & Trạng thái dẫn ZIF 5 – ZIF 6',
-            subtitle: isPass ? 'Đúng quy luật 1 chiều DẪN (~2.65V) / 1 chiều CHẶN (0V)' : 'Sai trạng thái phân cực 2 chiều',
+            label: 'Trạng thái dẫn 2 chiều (5↔6)',
+            title: `Kiểm tra phân cực thực tế ZIF 5 – ZIF 6 (${dirText})`,
+            subtitle: isPass
+              ? 'Đo logic thực tế (3.33V / Pull-down nội): 1 chiều DẪN, 1 chiều CHẶN. Muốn đo Vf/If chính xác hãy dùng chế độ DIODE / LED (ZIF 15–16).'
+              : (isShort ? 'Lỗi chập thông cả 2 chiều (5→6 và 6→5 đều DẪN)' : 'Đứt mạch hoặc không có linh kiện (cả 2 chiều đều CHẶN)'),
             config: {
               type: 'bar',
               data: {
-                labels: ['Chiều 5 → 6 (V_sense)', 'Chiều 6 → 5 (V_sense)'],
-                datasets: [{ label: 'Điện áp đo tại chân nhận (V)', data: [c56 ? (isShort ? 3.25 : 2.65) : 0.02, c65 ? (isShort ? 3.25 : 2.65) : 0.02], backgroundColor: [c56 ? (isPass ? '#10b981' : '#f43f5e') : '#334155', c65 ? (isPass ? '#10b981' : '#f43f5e') : '#334155'], borderRadius: 6 }]
+                labels: ['Chiều 5 → 6 (PA7→PA6)', 'Chiều 6 → 5 (PA6→PA7)'],
+                datasets: [{
+                  label: 'Trạng thái đo thực tế (1 = DẪN, 0 = CHẶN)',
+                  data: [c56, c65],
+                  backgroundColor: [c56 ? (isPass ? '#10b981' : '#f43f5e') : '#334155', c65 ? (isPass ? '#10b981' : '#f43f5e') : '#334155'],
+                  borderRadius: 6
+                }]
               },
               options: {
                 responsive: true, maintainAspectRatio: false,
                 plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 10 }, boxWidth: 10 } } },
                 scales: {
                   x: { ticks: { color: '#cbd5e1', font: { size: 10.5 } }, grid: { display: false } },
-                  y: { min: 0, max: 3.6, title: { display: true, text: 'Điện áp (V)', color: '#94a3b8', font: { size: 10 } }, ticks: { color: '#94a3b8', font: { size: 9.5 } }, grid: { color: 'rgba(148,163,184,0.1)' } }
+                  y: {
+                    min: 0, max: 1.2,
+                    ticks: {
+                      stepSize: 1, color: '#94a3b8', font: { size: 10 },
+                      callback: v => (v === 1 ? 'DẪN' : (v === 0 ? 'CHẶN' : ''))
+                    },
+                    grid: { color: 'rgba(148,163,184,0.1)' }
+                  }
                 }
               }
             }
@@ -1541,76 +1519,74 @@
         return;
       }
 
-      // 1a. DIODE / SCHOTTKY / LED trên ZIF 15-16 (Đặc tuyến I-V + Đường tải R72 = 1kΩ)
+      // 1a. REGULAR DIODE / SCHOTTKY / LED (Đường tải R72 thật + Điểm đo Q thực tế)
       if (upper.includes('DIODE') && !upper.includes('ZENER')) {
         const mVf = detail.match(/Vf\s*=\s*([\d.]+)\s*V/i);
         const mIf = detail.match(/If\s*=\s*([\d.]+)\s*mA/i);
-        const vf = mVf ? parseFloat(mVf[1]) : (isPass ? 0.68 : 0);
-        const ifMa = mIf ? parseFloat(mIf[1]) : (isPass ? 11.6 : 0);
+        const vf = mVf ? parseFloat(mVf[1]) : 0;
+        const ifMa = mIf ? parseFloat(mIf[1]) : 0;
         const dtype = upper.includes('SCHOTTKY') ? 'SCHOTTKY' : (upper.includes('LED') ? 'LED' : 'SILICON');
         const pMw = (vf * ifMa).toFixed(1);
 
         el('visPkgBadge').textContent = dtype === 'LED' ? 'LED Forward' : `DO-41 ${dtype}`;
         el('visPinSummary').textContent = 'A: ZIF 15 | K: ZIF 16';
         el('visSvgContainer').innerHTML = renderDiodeSvg(dtype, mVf ? `Vf = ${vf.toFixed(2)}V` : (isPass ? 'OK' : 'FAULT'), isPass);
-        setVisMetrics(['Áp thuận Vf', `${vf.toFixed(2)} V`], ['Dòng thuận If', `${ifMa.toFixed(1)} mA`], ['Công suất Pf', `${pMw} mW`]);
+        setVisMetrics(['Áp thuận Vf', mVf ? `${vf.toFixed(2)} V` : '—'], ['Dòng thuận If', mIf ? `${ifMa.toFixed(1)} mA` : '—'], ['Công suất Pf', (mVf && mIf) ? `${pMw} mW` : '—']);
 
-        const vMax = Math.max(1.5, Math.ceil((vf + 0.6) * 2) / 2);
-        const step = vMax / 40;
-        const fwdPts = [];
-        for (let v = 0; v <= vMax + 0.001; v += step) {
-          let curr = 0;
-          if (isPass && vf > 0.08) {
-            const kSlope = dtype === 'LED' ? 5.5 : (dtype === 'SCHOTTKY' ? 12 : 9.5);
-            curr = Math.min(25, ifMa * Math.exp((v - vf) * kSlope));
-          } else if (upper.includes('SHORT')) {
-            curr = Math.min(25, v * 25);
-          }
-          fwdPts.push({ x: Number(v.toFixed(2)), y: Number(curr.toFixed(2)) });
-        }
-        const loadLine = [{ x: 0, y: 12.35 }, { x: vMax, y: Math.max(0, Number((12.35 - vMax).toFixed(2))) }];
+        const vMax = Math.max(4.5, Math.ceil(vf + 0.8));
+        /* Đường tải phần cứng thật: VCC = 12.35V, R72 = 1kΩ, song song cầu chia 110kΩ */
+        const iLoadAt = v => Math.max(0, Number(((12.35 - v) - (v / 110)).toFixed(2)));
+        const loadLine = [{ x: 0, y: iLoadAt(0) }, { x: vMax, y: iLoadAt(vMax) }];
+
         setVisCharts([
           {
-            label: 'Đặc tuyến Dòng–Áp (I–V)',
-            title: `Đặc tuyến Dòng & Áp (${dtype} • Vf=${vf.toFixed(2)}V @ If=${ifMa.toFixed(1)}mA)`,
-            subtitle: isPass ? `Đạt chuẩn ${dtype} (A→ZIF15, K→ZIF16)` : 'Phát hiện lỗi chập / hở / ngược chiều',
+            label: 'Điểm làm việc Q & Đường tải thật',
+            title: `Điểm đo thực tế Q (${vf.toFixed(2)}V, ${ifMa.toFixed(1)}mA) trên đường tải R72 = 1kΩ`,
+            subtitle: isPass
+              ? `Phân loại: ${dtype} • Pf = ${pMw} mW • Nguồn +12.35V qua R72=1kΩ (đã bù cầu chia 110kΩ)`
+              : `Phát hiện lỗi (${vf.toFixed(2)}V, ${ifMa.toFixed(1)}mA) • Kiểm tra chập / đứt / cắm ngược A→15, K→16`,
             config: {
               type: 'scatter',
               data: {
                 datasets: [
-                  { label: 'Đặc tuyến If(Vf)', data: fwdPts, showLine: true, borderColor: isPass ? '#10b981' : '#f43f5e', backgroundColor: 'rgba(16,185,129,0.12)', fill: true, borderWidth: 2.2, pointRadius: 0, tension: 0.25 },
-                  ...(isPass ? [{ label: `Điểm đo Q (${vf.toFixed(2)}V, ${ifMa.toFixed(1)}mA)`, data: [{ x: vf, y: ifMa }], backgroundColor: '#38bdf8', borderColor: '#fff', borderWidth: 2, pointRadius: 6 }] : [])
+                  { label: 'Đường tải thật (+12.35V / R72=1kΩ)', data: loadLine, showLine: true, borderColor: '#fbbf24', borderDash: [6, 4], borderWidth: 2, pointRadius: 0 },
+                  ...(mVf && mIf ? [
+                    { label: 'Gióng Vf / If', data: [{ x: vf, y: 0 }, { x: vf, y: ifMa }, { x: 0, y: ifMa }], showLine: true, borderColor: 'rgba(56,189,248,0.45)', borderDash: [3, 3], borderWidth: 1.4, pointRadius: 0 },
+                    { label: `Điểm đo thật Q (${vf.toFixed(2)}V, ${ifMa.toFixed(1)}mA)`, data: [{ x: vf, y: ifMa }], backgroundColor: isPass ? '#10b981' : '#f43f5e', borderColor: '#fff', borderWidth: 2, pointRadius: 7 }
+                  ] : [])
                 ]
               },
               options: {
                 responsive: true, maintainAspectRatio: false,
                 plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 10 }, boxWidth: 10 } } },
                 scales: {
-                  x: { type: 'linear', min: 0, max: vMax, title: { display: true, text: 'Điện áp thuận Vf (V)', color: '#94a3b8', font: { size: 10 } }, ticks: { color: '#94a3b8', font: { size: 9.5 } }, grid: { color: 'rgba(148,163,184,0.1)' } },
-                  y: { min: 0, max: 25, title: { display: true, text: 'Dòng thuận If (mA)', color: '#94a3b8', font: { size: 10 } }, ticks: { color: '#94a3b8', font: { size: 9.5 } }, grid: { color: 'rgba(148,163,184,0.1)' } }
+                  x: { type: 'linear', min: 0, max: vMax, title: { display: true, text: 'Điện áp thuận đo thực tế Vf (V)', color: '#94a3b8', font: { size: 10 } }, ticks: { color: '#94a3b8', font: { size: 9.5 } }, grid: { color: 'rgba(148,163,184,0.1)' } },
+                  y: { min: 0, max: 14, title: { display: true, text: 'Dòng thuận đo thực tế If (mA)', color: '#94a3b8', font: { size: 10 } }, ticks: { color: '#94a3b8', font: { size: 9.5 } }, grid: { color: 'rgba(148,163,184,0.1)' } }
                 }
               }
             }
           },
           {
-            label: 'Đường tải R72 (1kΩ) & Điểm Q',
-            title: `Giao điểm Đường tải R72=1kΩ (VCC=12.35V) & Đặc tuyến ${dtype}`,
-            subtitle: isPass ? `Điểm làm việc Q: Vf=${vf.toFixed(2)}V, If=${ifMa.toFixed(1)}mA, Pf=${pMw}mW` : 'Không có điểm làm việc hợp lệ',
+            label: 'Ngưỡng phân loại Vf',
+            title: `So sánh Vf đo được (${vf.toFixed(2)}V) với ngưỡng firmware`,
+            subtitle: 'Schottky: 0.10–0.42V • Silicon: 0.42–1.15V • LED: 1.15–3.80V',
             config: {
-              type: 'scatter',
+              type: 'bar',
               data: {
-                datasets: [
-                  { label: 'Đặc tuyến Diode If(Vf)', data: fwdPts, showLine: true, borderColor: isPass ? '#10b981' : '#f43f5e', borderWidth: 2.2, pointRadius: 0, tension: 0.25 },
-                  { label: 'Đường tải R72 = 1kΩ', data: loadLine, showLine: true, borderColor: '#fbbf24', borderDash: [6, 4], borderWidth: 1.8, pointRadius: 0 },
-                  ...(isPass ? [{ label: `Điểm Q (${vf.toFixed(2)}V, ${ifMa.toFixed(1)}mA)`, data: [{ x: vf, y: ifMa }], backgroundColor: '#38bdf8', borderColor: '#fff', borderWidth: 2, pointRadius: 6 }] : [])
-                ]
+                labels: ['Đo thực tế (Vf)', 'Ngưỡng Schottky max', 'Ngưỡng Silicon max', 'Ngưỡng LED max'],
+                datasets: [{
+                  label: 'Điện áp thuận (V)',
+                  data: [vf, 0.42, 1.15, 3.80],
+                  backgroundColor: [isPass ? '#38bdf8' : '#f43f5e', '#475569', '#475569', '#475569'],
+                  borderRadius: 6
+                }]
               },
               options: {
                 responsive: true, maintainAspectRatio: false,
-                plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 10 }, boxWidth: 10 } } },
+                plugins: { legend: { display: false } },
                 scales: {
-                  x: { type: 'linear', min: 0, max: vMax, title: { display: true, text: 'Vf (V)', color: '#94a3b8', font: { size: 10 } }, ticks: { color: '#94a3b8', font: { size: 9.5 } }, grid: { color: 'rgba(148,163,184,0.1)' } },
-                  y: { min: 0, max: 16, title: { display: true, text: 'If (mA)', color: '#94a3b8', font: { size: 10 } }, ticks: { color: '#94a3b8', font: { size: 9.5 } }, grid: { color: 'rgba(148,163,184,0.1)' } }
+                  x: { ticks: { color: '#cbd5e1', font: { size: 10 } }, grid: { display: false } },
+                  y: { min: 0, max: Math.max(4.2, Math.ceil(vf + 0.5)), title: { display: true, text: 'Điện áp (V)', color: '#94a3b8', font: { size: 10 } }, ticks: { color: '#94a3b8', font: { size: 9.5 } }, grid: { color: 'rgba(148,163,184,0.1)' } }
                 }
               }
             }
