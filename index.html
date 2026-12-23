@@ -2941,6 +2941,7 @@
             if (topic === TOPICS.status) {
               const st = JSON.parse(text);
               setBoardStatus(Boolean(st.online), st.ssid || '—', st.ip || '—');
+              if (st.time) syncClockFromHmi(st.time);
             } else if (topic === TOPICS.history) {
               const arr = JSON.parse(text);
               if (Array.isArray(arr)) {
@@ -3118,8 +3119,16 @@
     loadSavedCredentials();
     updateZifHint();
 
+    let clockOffsetMs = 0;
+    function syncClockFromHmi(ts) {
+      const hmiMs = Date.parse(String(ts).trim().replace(' ', 'T') + '+07:00');
+      if (!isNaN(hmiMs)) {
+        clockOffsetMs = hmiMs - Date.now();
+        updateLiveClock();
+      }
+    }
     function updateLiveClock() {
-      const vn = new Date(Date.now() + 7 * 3600000);
+      const vn = new Date(Date.now() + clockOffsetMs + 7 * 3600000);
       const p = n => String(n).padStart(2, '0');
       const str = `${vn.getUTCFullYear()}-${p(vn.getUTCMonth() + 1)}-${p(vn.getUTCDate())} ${p(vn.getUTCHours())}:${p(vn.getUTCMinutes())}:${p(vn.getUTCSeconds())}`;
       const tEl = el('latestTime');
