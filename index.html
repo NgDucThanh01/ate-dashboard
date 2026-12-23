@@ -414,10 +414,6 @@
           Đăng nhập &amp; Kết nối
         </button>
 
-        <button id="btnDemoMode" type="button"
-          class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium text-sm transition">
-          Xem thử giao diện (Demo)
-        </button>
       </form>
     </div>
   </div>
@@ -2800,7 +2796,6 @@
         const isPass = String(latest.r).toUpperCase() === 'PASS';
         el('latestIc').textContent = latest.ic || 'UNKNOWN';
         el('latestDetail').textContent = latest.d || '—';
-        el('latestTime').textContent = latest.t || '—';
         el('latestBadge').textContent = isPass ? 'PASS' : 'FAIL';
         el('latestBadge').className = isPass
           ? 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
@@ -2812,7 +2807,6 @@
         selectedItem = null;
         el('latestIc').textContent = '—';
         el('latestDetail').textContent = 'Cắm IC vào đế ZIF rồi nhấn START trên HMI hoặc bấm đo từ xa bên dưới.';
-        el('latestTime').textContent = '—';
         el('latestBadge').textContent = 'Chưa có dữ liệu';
         el('latestBadge').className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-800 text-slate-300';
       }
@@ -3001,12 +2995,7 @@
         el('inpPass').value
       );
     });
-
-    el('btnDemoMode').addEventListener('click', () => {
-      openDashboard(true, 'Chế độ xem thử dữ liệu mẫu');
-      showToast('Đang chạy chế độ Demo — Bấm từng dòng để xem 2D & Biểu đồ!', 'info');
-    });
-
+    
     el('btnDisconnect').addEventListener('click', () => {
       clearRemotePending('Sẵn sàng nhận lệnh');
       if (mqttClient) {
@@ -3128,6 +3117,17 @@
 
     loadSavedCredentials();
     updateZifHint();
+
+    function updateLiveClock() {
+      const vn = new Date(Date.now() + 7 * 3600000);
+      const p = n => String(n).padStart(2, '0');
+      const str = `${vn.getUTCFullYear()}-${p(vn.getUTCMonth() + 1)}-${p(vn.getUTCDate())} ${p(vn.getUTCHours())}:${p(vn.getUTCMinutes())}:${p(vn.getUTCSeconds())}`;
+      const tEl = el('latestTime');
+      if (tEl) tEl.textContent = str;
+    }
+    updateLiveClock();
+    setInterval(updateLiveClock, 1000);
+    
   </script>
 </body>
 </html>
