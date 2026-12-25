@@ -1799,7 +1799,7 @@
         const R_CHARGE = (uLow === 'pf') ? 41000.0 : 1035.0;
         const V_DD = 3.33;
         const tauSec = cFarad * R_CHARGE;
-        
+
         let tScale = 1e3, tUnit = 'ms', tMax = 50;
         if (tauSec < 40e-6)       { tScale = 1e6; tUnit = 'µs'; tMax = 200;  } // Dải pF / nF nhỏ
         else if (tauSec < 0.6e-3) { tScale = 1e6; tUnit = 'µs'; tMax = 2000; } // Dải 50nF - 500nF (2 ms)
@@ -1814,8 +1814,8 @@
         const iUnit = (uLow === 'pf') ? 'µA' : 'mA';
         const iMax = (V_DD / R_CHARGE) * iMaxScale;
 
-        el('visPkgBadge').textContent = (uLow === 'pf') ? 'Non-Polar (pF)' : (uLow === 'nf' ? 'Capacitor (nF)' : 'Electrolytic / Cap');
-        el('visPinSummary').textContent = (uLow === 'pf') ? 'ZIF 24 ↔ ZIF 25 (Không phân cực)' : 'ZIF 24 (+) | ZIF 25 (−/GND)';
+        el('visPkgBadge').textContent = (capMode === 'nonpolar') ? 'Non-Polar (pF)' : (capMode === 'neutral' ? 'Capacitor (nF)' : 'Electrolytic / Cap');
+        el('visPinSummary').textContent = (capMode === 'nonpolar') ? 'ZIF 24 ↔ ZIF 25 (Không phân cực)' : 'ZIF 24 (+) | ZIF 25 (−/GND)';
         el('visSvgContainer').innerHTML = renderCapSvg(capStr, isPass ? `Leak 100ms: ${leakPct}%` : 'FAULT', isPass, capMode);
         setVisMetrics(
           ['Điện dung đo thực', capStr],
@@ -1843,7 +1843,7 @@
             {
               label: 'Nạp & Xả áp Vc(t)',
               title: `Đồ thị Nạp & Xả điện áp tụ theo thực đo (V₀ = 3.33V, C = ${capStr}, τ = ${tauStr})`,
-              xLabel: `Thời gian t (${tUnit}) — 1τ = ${tauStr}`, yLabel: 'Điện áp tụ Vc (V)',
+              xLabel: `Thời gian t (${tUnit}) — Thang cố định 0–${tMax} ${tUnit} | 1τ = ${tauStr}`, yLabel: 'Điện áp tụ Vc (V)',
               datasets: [
                 {
                   label: 'Nạp: 3.33·(1 − e^(−t/τ)) (V)',
@@ -1896,7 +1896,7 @@
           `Đo thực tế trên ZIF 24(+) [PC1] & ZIF 25(−) [PE8]: V₀ = 3.33V, R = ${uLow === 'pf' ? '41 kΩ' : '1035 Ω'}, đếm chu kỳ nạp DWT 168MHz tới 1τ (2.105V) + đo rò áp sau 100ms.`
         );
         return;
-   }
+      }
 
       // 4. RESISTOR (10Ω–100kΩ)
       if (upper.includes('RESISTOR')) {
