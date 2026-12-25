@@ -2811,8 +2811,8 @@
         el('latestBadge').className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-800 text-slate-300';
       }
 
-      renderVisualizer(selectedItem);
-      renderCharts();
+      try { renderVisualizer(selectedItem); } catch (e) { console.error('Visualizer error:', e); }
+      try { renderCharts(); } catch (e) { console.error('Chart error:', e); }
 
       const q = searchQuery.trim().toLowerCase();
       const filtered = historyList.filter((item) => {
@@ -2969,7 +2969,7 @@
                 }
               }
             }
-          } catch (_) {}
+          } catch (err) { console.error('MQTT error:', err); }
         });
 
         mqttClient.on('error', (err) => {
