@@ -1829,6 +1829,8 @@
           ],
           `Đo thực tế trên ZIF 24(+) [PC1] & ZIF 25(−) [PE8]: V₀ = 3.33V, R = ${uLow === 'pf' ? '41 kΩ' : '1035 Ω'}, đếm chu kỳ nạp DWT 168MHz tới 1τ (2.105V) + đo rò áp sau 100ms.`
         );
+        return;
+   }
 
       // 4. RESISTOR (10Ω–100kΩ)
       if (upper.includes('RESISTOR')) {
