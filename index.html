@@ -1388,6 +1388,49 @@
       el('visChartSubtitle').textContent = active.subtitle;
 
       const tabsEl = el('visChartTabs');
+      const tabBtns = currentVisCharts
+        .map((c, i) => {
+          const cls = i === activeVisChartIdx
+            ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/40 transition'
+            : 'px-2.5 py-1 rounded-lg text-[11px] font-medium text-slate-400 hover:text-white transition';
+          return `<button type="button" data-chart-idx="${i}" class="vis-chart-tab ${cls}">${escapeHtml(c.label)}</button>`;
+        })
+        .join('');
+
+      const zoomBtns = `
+        <span class="mx-1 border-l border-slate-700"></span>
+        <button type="button" id="btnZoomIn" title="Phóng to" class="px-2 py-1 rounded-lg text-[11px] font-bold text-slate-300 hover:bg-slate-800 hover:text-white transition">+</button>
+        <button type="button" id="btnZoomOut" title="Thu nhỏ" class="px-2 py-1 rounded-lg text-[11px] font-bold text-slate-300 hover:bg-slate-800 hover:text-white transition">−</button>
+        <button type="button" id="btnZoomReset" title="Đặt lại 100%" class="px-2 py-1 rounded-lg text-[11px] font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition">↺</button>
+        <button type="button" id="btnZoomExpand" title="Mở rộng khung biểu đồ" class="px-2 py-1 rounded-lg text-[11px] font-semibold text-sky-300 hover:bg-slate-800 transition">⛶</button>
+      `;
+
+      tabsEl.innerHTML = tabBtns + zoomBtns;
+
+      tabsEl.querySelectorAll('.vis-chart-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectVisChartTab(parseInt(btn.dataset.chartIdx, 10));
+        });
+      });
+
+      const box = el('chartComponentDetail').parentElement;
+      el('btnZoomIn').onclick = () => { if (chartComponentDetail && chartComponentDetail.zoom) chartComponentDetail.zoom(1.3); };
+      el('btnZoomOut').onclick = () => { if (chartComponentDetail && chartComponentDetail.zoom) chartComponentDetail.zoom(0.75); };
+      el('btnZoomReset').onclick = () => { if (chartComponentDetail && chartComponentDetail.resetZoom) chartComponentDetail.resetZoom(); };
+      el('btnZoomExpand').onclick = () => {
+        box.style.height = (box.style.height === '420px') ? '' : '420px';
+        if (chartComponentDetail) chartComponentDetail.resize();
+      };
+
+      renderComponentDetailChart(active.config);
+    } {
+      if (!currentVisCharts.length) return;
+      activeVisChartIdx = Math.max(0, Math.min(idx, currentVisCharts.length - 1));
+      const active = currentVisCharts[activeVisChartIdx];
+      el('visChartTitle').textContent = active.title;
+      el('visChartSubtitle').textContent = active.subtitle;
+
+      const tabsEl = el('visChartTabs');
       tabsEl.innerHTML = currentVisCharts
         .map((c, i) => {
           const cls = i === activeVisChartIdx
