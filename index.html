@@ -1794,7 +1794,7 @@
         const capStr = mC ? `${capVal} ${capUnit}` : (isPass ? 'OK' : 'FAULT');
         const uLow = capUnit.toLowerCase();
         const cFarad = uLow === 'pf' ? capVal * 1e-12 : (uLow === 'nf' ? capVal * 1e-9 : capVal * 1e-6);
-        const capMode = (uLow === 'pf') ? 'nonpolar' : (uLow === 'nf' ? 'neutral' : 'elec');
+        const capMode = (uLow === 'pf') ? 'nonpolar' : (cFarad < 400e-9 ? 'neutral' : 'elec');
 
         const R_CHARGE = (uLow === 'pf') ? 41000.0 : 1035.0;
         const V_DD = 3.33;
