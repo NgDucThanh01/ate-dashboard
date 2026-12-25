@@ -1415,6 +1415,53 @@
       selectVisChartTab(activeVisChartIdx);
     }
 
+    function setCurveTabs(tabs, subtitleText, itemRef) {
+      const charts = tabs.map((t) => ({
+        label: t.label,
+        title: t.title,
+        subtitle: subtitleText || '',
+        config: {
+          type: 'scatter',
+          data: {
+            datasets: t.datasets.map((ds) => ({
+              showLine: ds.showLine !== false,
+              tension: 0.25,
+              ...ds
+            }))
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { labels: { color: '#cbd5e1', font: { size: 10 }, boxWidth: 10 } }
+            },
+            scales: {
+              x: {
+                type: t.xType || 'linear',
+                title: { display: true, text: t.xLabel, color: '#94a3b8', font: { size: 10 } },
+                ticks: { color: '#94a3b8', font: { size: 9.5 } },
+                grid: { color: 'rgba(148,163,184,0.1)' }
+              },
+              y: {
+                type: t.yType || 'linear',
+                beginAtZero: (t.yType || 'linear') === 'linear',
+                title: { display: true, text: t.yLabel, color: '#94a3b8', font: { size: 10 } },
+                ticks: { color: '#94a3b8', font: { size: 9.5 } },
+                grid: { color: 'rgba(148,163,184,0.1)' }
+              }
+            }
+          }
+        }
+      }));
+      setVisCharts(charts, itemRef || selectedItem);
+    }
+
+    function setVisMetrics(m1, m2, m3) {
+      el('visMetric1Label').textContent = m1[0]; el('visMetric1Val').textContent = m1[1];
+      el('visMetric2Label').textContent = m2[0]; el('visMetric2Val').textContent = m2[1];
+      el('visMetric3Label').textContent = m3[0]; el('visMetric3Val').textContent = m3[1];
+    }
+    
     function setVisMetrics(m1, m2, m3) {
       el('visMetric1Label').textContent = m1[0]; el('visMetric1Val').textContent = m1[1];
       el('visMetric2Label').textContent = m2[0]; el('visMetric2Val').textContent = m2[1];
