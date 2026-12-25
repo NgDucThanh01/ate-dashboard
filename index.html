@@ -1799,9 +1799,14 @@
         const R_CHARGE = (uLow === 'pf') ? 41000.0 : 1035.0;
         const V_DD = 3.33;
         const tauSec = cFarad * R_CHARGE;
-        const useUs = tauSec < 1e-3;
-        const tScale = useUs ? 1e6 : 1e3;
-        const tUnit = useUs ? 'µs' : 'ms';
+        
+        let tScale = 1e3, tUnit = 'ms', tMax = 50;
+        if (tauSec < 40e-6)       { tScale = 1e6; tUnit = 'µs'; tMax = 200;  } // Dải pF / nF nhỏ
+        else if (tauSec < 0.6e-3) { tScale = 1e6; tUnit = 'µs'; tMax = 2000; } // Dải 50nF - 500nF (2 ms)
+        else if (tauSec < 25e-3)  { tScale = 1e3; tUnit = 'ms'; tMax = 50;   } // Dải 0.5uF - 22uF (50 ms)
+        else if (tauSec < 250e-3) { tScale = 1e3; tUnit = 'ms'; tMax = 600;  } // Dải 22uF - 240uF (600 ms)
+        else                      { tScale = 1e3; tUnit = 'ms'; tMax = 3000; } // Dải >= 250uF (3 giây)
+
         const tauDisp = tauSec * tScale;
         const tauStr = tauSec >= 1 ? `${tauSec.toFixed(2)} s` : `${tauDisp >= 100 ? tauDisp.toFixed(0) : tauDisp.toFixed(1)} ${tUnit}`;
 
@@ -1818,10 +1823,9 @@
           ['Hằng số τ = R·C', isPass ? tauStr : 'N/A']
         );
 
-        const tMax = Math.max(tauDisp * 6, 0.5);
         const vPts = [], vDisPts = [], iPts = [];
-        for (let k = 0; k <= 60; k++) {
-          const tVal = (tMax * k) / 60;
+        for (let k = 0; k <= 120; k++) {
+          const tVal = (tMax * k) / 120;
           const xRatio = tauDisp > 0 ? (tVal / tauDisp) : 6;
           const v = isPass ? V_DD * (1 - Math.exp(-xRatio)) : (upper.includes('SHORT') ? 0.05 : V_DD);
           const vDis = isPass ? V_DD * Math.exp(-xRatio) : (upper.includes('SHORT') ? 0.05 : 0);
@@ -1832,7 +1836,7 @@
         }
 
         const t1x = Number(tauDisp.toFixed(2));
-        const t5x = Number((tauDisp * 5).toFixed(2));
+        const t5x = Number(Math.min(tauDisp * 5, tMax).toFixed(2));
 
         setCurveTabs(
           [
