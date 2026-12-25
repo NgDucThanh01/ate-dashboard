@@ -1423,30 +1423,6 @@
       };
 
       renderComponentDetailChart(active.config);
-    } {
-      if (!currentVisCharts.length) return;
-      activeVisChartIdx = Math.max(0, Math.min(idx, currentVisCharts.length - 1));
-      const active = currentVisCharts[activeVisChartIdx];
-      el('visChartTitle').textContent = active.title;
-      el('visChartSubtitle').textContent = active.subtitle;
-
-      const tabsEl = el('visChartTabs');
-      tabsEl.innerHTML = currentVisCharts
-        .map((c, i) => {
-          const cls = i === activeVisChartIdx
-            ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/40 transition'
-            : 'px-2.5 py-1 rounded-lg text-[11px] font-medium text-slate-400 hover:text-white transition';
-          return `<button type="button" data-chart-idx="${i}" class="vis-chart-tab ${cls}">${escapeHtml(c.label)}</button>`;
-        })
-        .join('');
-
-      tabsEl.querySelectorAll('.vis-chart-tab').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          selectVisChartTab(parseInt(btn.dataset.chartIdx, 10));
-        });
-      });
-
-      renderComponentDetailChart(active.config);
     }
 
     function setVisCharts(charts, itemRef) {
