@@ -1228,14 +1228,20 @@
       `;
     }
 
-    function renderCapSvg(capText, leakText, isPass, isNonPolar = false) {
+    function renderCapSvg(capText, leakText, isPass, capMode = 'elec') {
       const stroke = isPass ? '#10b981' : '#f43f5e';
       const cls = isPass ? '' : 'pin-fail-pulse';
-      if (isNonPolar) {
+      if (capMode === 'nonpolar' || capMode === 'neutral') {
+        const isPf = (capMode === 'nonpolar');
+        const title = isPf ? `TỤ KHÔNG PHÂN CỰC • ${capText}` : `TỤ ĐIỆN (nF) • ${capText}`;
+        const fillCol = isPf ? '#d97706' : '#0ea5e9';
+        const note = isPf
+          ? 'Không phân cực (cắm bất kỳ chiều nào) • Số liệu đo thực RC'
+          : 'Dải nF (tụ gốm / phim / hóa nhỏ) • Số liệu đo thực RC';
         return `
           <svg viewBox="0 0 340 190" class="w-full h-full max-h-[215px]">
-            <text x="170" y="18" text-anchor="middle" fill="${isPass ? '#2dd4bf' : '#fda4af'}" font-size="12.5" font-weight="700" font-family="monospace">TỤ KHÔNG PHÂN CỰC • ${capText}</text>
-            <rect x="112" y="38" width="116" height="80" rx="22" fill="#d97706" fill-opacity="0.22" stroke="${stroke}" stroke-width="2.5" class="${cls}"/>
+            <text x="170" y="18" text-anchor="middle" fill="${isPass ? '#2dd4bf' : '#fda4af'}" font-size="12.5" font-weight="700" font-family="monospace">${title}</text>
+            <rect x="112" y="38" width="116" height="80" rx="22" fill="${fillCol}" fill-opacity="0.20" stroke="${stroke}" stroke-width="2.5" class="${cls}"/>
             <line x1="158" y1="54" x2="158" y2="102" stroke="#f8fafc" stroke-width="3.5" stroke-linecap="round"/>
             <line x1="182" y1="54" x2="182" y2="102" stroke="#f8fafc" stroke-width="3.5" stroke-linecap="round"/>
             <line x1="126" y1="78" x2="158" y2="78" stroke="#94a3b8" stroke-width="2.2"/>
@@ -1247,13 +1253,13 @@
             <circle cx="195" cy="166" r="5" fill="#0f172a" stroke="${stroke}" stroke-width="2"/>
             <text x="118" y="169" text-anchor="end" fill="#94a3b8" font-size="10.5" font-weight="700" font-family="monospace">ZIF 24</text>
             <text x="222" y="169" text-anchor="start" fill="#94a3b8" font-size="10.5" font-weight="700" font-family="monospace">ZIF 25</text>
-            <text x="170" y="185" text-anchor="middle" fill="#64748b" font-size="9.5" font-family="monospace">Không phân cực (cắm bất kỳ chiều nào) • Số liệu đo thực RC</text>
+            <text x="170" y="185" text-anchor="middle" fill="#64748b" font-size="9.5" font-family="monospace">${note}</text>
           </svg>
         `;
       }
       return `
         <svg viewBox="0 0 340 190" class="w-full h-full max-h-[215px]">
-          <text x="170" y="18" text-anchor="middle" fill="${isPass ? '#2dd4bf' : '#fda4af'}" font-size="12.5" font-weight="700" font-family="monospace">${capText.toLowerCase().includes('nf') ? 'TỤ ĐIỆN (nF)' : 'TỤ ĐIỆN HÓA'} • ${capText}</text>
+          <text x="170" y="18" text-anchor="middle" fill="${isPass ? '#2dd4bf' : '#fda4af'}" font-size="12.5" font-weight="700" font-family="monospace">TỤ ĐIỆN HÓA • ${capText}</text>
           <rect x="115" y="34" width="110" height="92" rx="10" fill="#1e293b" stroke="${stroke}" stroke-width="2.5" class="${cls}"/>
           <rect x="195" y="36" width="28" height="88" rx="4" fill="#cbd5e1" opacity="0.88"/>
           <text x="209" y="64" text-anchor="middle" fill="#0f172a" font-size="18" font-weight="900">−</text>
@@ -1726,7 +1732,7 @@
         const capStr = mC ? `${capVal} ${capUnit}` : (isPass ? 'OK' : 'FAULT');
         const uLow = capUnit.toLowerCase();
         const cFarad = uLow === 'pf' ? capVal * 1e-12 : (uLow === 'nf' ? capVal * 1e-9 : capVal * 1e-6);
-        const isNonPolar = (uLow === 'pf');
+        const capMode = (uLow === 'pf') ? 'nonpolar' : (uLow === 'nf' ? 'neutral' : 'elec');
 
         const R_CHARGE = (uLow === 'pf') ? 41000.0 : 1035.0;
         const V_DD = 3.33;
@@ -1743,7 +1749,7 @@
 
         el('visPkgBadge').textContent = (uLow === 'pf') ? 'Non-Polar (pF)' : (uLow === 'nf' ? 'Capacitor (nF)' : 'Electrolytic / Cap');
         el('visPinSummary').textContent = (uLow === 'pf') ? 'ZIF 24 ↔ ZIF 25 (Không phân cực)' : 'ZIF 24 (+) | ZIF 25 (−/GND)';
-        el('visSvgContainer').innerHTML = renderCapSvg(capStr, isPass ? `Leak 100ms: ${leakPct}%` : 'FAULT', isPass, isNonPolar);
+        el('visSvgContainer').innerHTML = renderCapSvg(capStr, isPass ? `Leak 100ms: ${leakPct}%` : 'FAULT', isPass, capMode);
         setVisMetrics(
           ['Điện dung đo thực', capStr],
           ['Tụt áp rò (100ms)', isPass ? `${leakPct}%` : (upper.includes('LEAK') ? '>15% (RÒ)' : 'N/A')],
