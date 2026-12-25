@@ -1756,42 +1756,79 @@
           ['Hằng số τ = R·C', isPass ? tauStr : 'N/A']
         );
 
-        const tMax = Math.max(tauDisp * 5, 0.5);
-        const vPts = [], iPts = [];
-        for (let k = 0; k <= 50; k++) {
-          const tVal = (tMax * k) / 50;
-          const xRatio = tauDisp > 0 ? (tVal / tauDisp) : 5;
+        const tMax = Math.max(tauDisp * 6, 0.5);
+        const vPts = [], vDisPts = [], iPts = [];
+        for (let k = 0; k <= 60; k++) {
+          const tVal = (tMax * k) / 60;
+          const xRatio = tauDisp > 0 ? (tVal / tauDisp) : 6;
           const v = isPass ? V_DD * (1 - Math.exp(-xRatio)) : (upper.includes('SHORT') ? 0.05 : V_DD);
+          const vDis = isPass ? V_DD * Math.exp(-xRatio) : (upper.includes('SHORT') ? 0.05 : 0);
           const iCur = isPass ? iMax * Math.exp(-xRatio) : (upper.includes('SHORT') ? iMax : 0);
           vPts.push({ x: Number(tVal.toFixed(2)), y: Number(v.toFixed(3)) });
+          vDisPts.push({ x: Number(tVal.toFixed(2)), y: Number(vDis.toFixed(3)) });
           iPts.push({ x: Number(tVal.toFixed(2)), y: Number(iCur.toFixed(3)) });
         }
+
+        const t1x = Number(tauDisp.toFixed(2));
+        const t5x = Number((tauDisp * 5).toFixed(2));
 
         setCurveTabs(
           [
             {
-              label: 'Đường nạp áp thực Vc(t)',
-              title: `Đường nạp thực tế qua R = ${uLow === 'pf' ? '41 kΩ' : '1035 Ω'} (C = ${capStr}, τ = ${tauStr})`,
-              xLabel: `Thời gian nạp thực t (${tUnit})`, yLabel: 'Điện áp trên tụ Vc (V)',
+              label: 'Nạp & Xả áp Vc(t)',
+              title: `Đồ thị Nạp & Xả điện áp tụ theo thực đo (V₀ = 3.33V, C = ${capStr}, τ = ${tauStr})`,
+              xLabel: `Thời gian t (${tUnit}) — 1τ = ${tauStr}`, yLabel: 'Điện áp tụ Vc (V)',
               datasets: [
-                { label: 'Vc(t) = 3.33·(1 − e^(−t/τ)) (V)', data: vPts, borderColor: isPass ? '#10b981' : '#f43f5e', borderWidth: 2.6, pointRadius: 0, fill: true, backgroundColor: isPass ? 'rgba(16,185,129,0.14)' : 'rgba(244,63,94,0.14)' },
-                ...(isPass ? [{ label: `Điểm ngưỡng đo 63.2% (2.105V @ ${tauStr})`, data: [{ x: Number(tauDisp.toFixed(2)), y: 2.105 }], borderColor: '#f59e0b', backgroundColor: '#f59e0b', pointRadius: 6, showLine: false }] : [])
+                {
+                  label: 'Nạp: 3.33·(1 − e^(−t/τ)) (V)',
+                  data: vPts,
+                  borderColor: isPass ? '#3b82f6' : '#f43f5e',
+                  borderWidth: 2.6,
+                  pointRadius: 0,
+                  fill: true,
+                  backgroundColor: isPass ? 'rgba(59,130,246,0.12)' : 'rgba(244,63,94,0.12)'
+                },
+                {
+                  label: 'Xả: 3.33·e^(−t/τ) (V)',
+                  data: vDisPts,
+                  borderColor: '#f59e0b',
+                  borderWidth: 2.2,
+                  borderDash: [6, 4],
+                  pointRadius: 0,
+                  fill: false
+                },
+                ...(isPass ? [
+                  {
+                    label: `Mốc 1τ (${tauStr}): Nạp 2.11V (63.2%) | Xả 1.23V (36.8%)`,
+                    data: [{ x: t1x, y: 2.105 }, { x: t1x, y: 1.225 }],
+                    borderColor: '#10b981',
+                    backgroundColor: '#10b981',
+                    pointRadius: 5,
+                    showLine: false
+                  },
+                  {
+                    label: `Mốc 5τ: Nạp 3.31V (~99.3%) | Xả 0.02V (~0.7%)`,
+                    data: [{ x: t5x, y: 3.308 }, { x: t5x, y: 0.022 }],
+                    borderColor: '#e2e8f0',
+                    backgroundColor: '#3b82f6',
+                    pointRadius: 4.5,
+                    showLine: false
+                  }
+                ] : [])
               ]
             },
             {
-              label: `Dòng nạp thực Ic(t) (${iUnit})`,
+              label: `Dòng nạp Ic(t) (${iUnit})`,
               title: `Dòng nạp thực tế từ PC1 qua R = ${uLow === 'pf' ? '41 kΩ' : '1035 Ω'} (I_max = ${iMax.toFixed(2)} ${iUnit})`,
-              xLabel: `Thời gian nạp thực t (${tUnit})`, yLabel: `Dòng nạp Ic (${iUnit})`,
+              xLabel: `Thời gian nạp t (${tUnit})`, yLabel: `Dòng nạp Ic (${iUnit})`,
               datasets: [
                 { label: `Ic(t) = ${iMax.toFixed(2)}·e^(−t/τ) (${iUnit})`, data: iPts, borderColor: '#38bdf8', borderWidth: 2.5, pointRadius: 0, fill: true, backgroundColor: 'rgba(56,189,248,0.14)' },
-                ...(isPass ? [{ label: `Tại t = τ (${(iMax * 0.368).toFixed(2)} ${iUnit})`, data: [{ x: Number(tauDisp.toFixed(2)), y: Number((iMax * 0.368).toFixed(3)) }], borderColor: '#fbbf24', backgroundColor: '#fbbf24', pointRadius: 6, showLine: false }] : [])
+                ...(isPass ? [{ label: `Tại t = 1τ (${(iMax * 0.368).toFixed(2)} ${iUnit})`, data: [{ x: t1x, y: Number((iMax * 0.368).toFixed(3)) }], borderColor: '#fbbf24', backgroundColor: '#fbbf24', pointRadius: 6, showLine: false }] : [])
               ]
             }
           ],
-          `Đo thực tế trên ZIF 24(+) [PC1] & ZIF 25(−) [PE8]: tự chọn dải 50pF–4700µF (phân cực & không phân cực), đếm chu kỳ nạp DWT 168MHz + đo rò áp thực sau 100ms.`
+          `Đo thực tế trên ZIF 24(+) [PC1] & ZIF 25(−) [PE8]: V₀ = 3.33V, R = ${uLow === 'pf' ? '41 kΩ' : '1035 Ω'}, đếm chu kỳ nạp DWT 168MHz tới 1τ (2.105V) + đo rò áp sau 100ms.`
         );
-        return;
-      }
 
       // 4. RESISTOR (10Ω–100kΩ)
       if (upper.includes('RESISTOR')) {
