@@ -602,7 +602,7 @@
               <option value="33">MOSFET Load Test (Vth &amp; ID) — ZIF 12–14 (0x33)</option>
               <option value="40">AUTO ZENER 1.8V–12.2V (0x40)</option>
               <option value="41">AUTO DIODE / LED — 0.6V-0.7V (0x41)</option>
-              <option value="42">AUTO CAPACITOR — Đo tụ 1nF–4700uF - ZIF 24-25 (0x42)</option>
+              <option value="42">AUTO CAPACITOR — Đo tụ 50pF–4700uF - ZIF 24-25 (0x42)</option>
               <option value="43">AUTO RESISTOR — 10Ω–100kΩ ZIF 15-16 (0x43)</option>
             </optgroup>
             <optgroup label="IC Logic 74HCxx">
@@ -834,7 +834,7 @@
       '33': { name: 'MOSFET LOAD', zif: 'ZIF 12-13-14 (Đo tải Shunt 10R: G:12 D:13 S:14)', demoDetail: 'Vth=2.25V ID=192mA | LOAD SHUNT OK | V_DUT = 3.30V' },
       '40': { name: 'AUTO ZENER',  zif: 'K -> PIN15 | A -> PIN16 (1.8V–12.2V)',        demoDetail: 'Vz=5.19V Iz=7.1mA | AUTO ZENER OK | 1.8V - 12.2V' },
       '41': { name: 'AUTO DIODE / LED', zif: 'A -> PIN15 | K -> PIN16 (Vf & If ~12mA)', demoDetail: 'Vf=0.68V If=11.6mA | AUTO DIODE OK | 0.6V - 0.7V' },
-      '42': { name: 'AUTO CAPACITOR',   zif: 'ZIF 24 (+) | ZIF 25 (-/GND) — 1nF đến 4700uF', demoDetail: 'C=47.20uF Leak=1% | AUTO CAPACITOR OK | 1nF – 4700uF' },
+      '42': { name: 'AUTO CAPACITOR',   zif: 'ZIF 24 (+) | ZIF 25 (-/GND) — 50pF đến 4700uF', demoDetail: 'C=47.20uF Leak=1% | AUTO CAPACITOR OK | 1nF – 4700uF' },
       '43': { name: 'AUTO RESISTOR', zif: 'ZIF 15 - ZIF 16 (Không phân cực, 10Ω–100kΩ)', demoDetail: 'R=4.70 kOhm | AUTO RESISTOR OK | 10Ω – 100kΩ' },
       '50': { name: 'PC817',       zif: 'ZIF 1-2 (LED) & 27-28 (BJT)',                 demoDetail: 'ton=14us toff=38us | OPTO COUPLING OK | PC817 PASS' },
       '60': { name: 'TL082',       zif: 'ZIF 1-4 & 25-28 (V_DUT 9.66V)',               demoDetail: '2 OP OK VOL=1.18V | V_DUT = 9.6V | OPAMP PASS' },
@@ -1243,19 +1243,19 @@
         return `
           <svg viewBox="0 0 340 190" class="w-full h-full max-h-[215px]">
             <text x="170" y="18" text-anchor="middle" fill="${isPass ? '#2dd4bf' : '#fda4af'}" font-size="12.5" font-weight="700" font-family="monospace">${title}</text>
-            <rect x="112" y="38" width="116" height="80" rx="22" fill="${fillCol}" fill-opacity="0.20" stroke="${stroke}" stroke-width="2.5" class="${cls}"/>
-            <line x1="158" y1="54" x2="158" y2="102" stroke="#f8fafc" stroke-width="3.5" stroke-linecap="round"/>
-            <line x1="182" y1="54" x2="182" y2="102" stroke="#f8fafc" stroke-width="3.5" stroke-linecap="round"/>
-            <line x1="126" y1="78" x2="158" y2="78" stroke="#94a3b8" stroke-width="2.2"/>
-            <line x1="182" y1="78" x2="214" y2="78" stroke="#94a3b8" stroke-width="2.2"/>
-            <text x="170" y="135" text-anchor="middle" fill="#cbd5e1" font-size="10.5" font-family="monospace">${capText} • ${leakText}</text>
-            <line x1="145" y1="118" x2="145" y2="162" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round"/>
-            <line x1="195" y1="118" x2="195" y2="162" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round"/>
-            <circle cx="145" cy="166" r="5" fill="#0f172a" stroke="${stroke}" stroke-width="2"/>
-            <circle cx="195" cy="166" r="5" fill="#0f172a" stroke="${stroke}" stroke-width="2"/>
-            <text x="118" y="169" text-anchor="end" fill="#94a3b8" font-size="10.5" font-weight="700" font-family="monospace">ZIF 24</text>
-            <text x="222" y="169" text-anchor="start" fill="#94a3b8" font-size="10.5" font-weight="700" font-family="monospace">ZIF 25</text>
-            <text x="170" y="185" text-anchor="middle" fill="#64748b" font-size="9.5" font-family="monospace">${note}</text>
+            <rect x="112" y="34" width="116" height="66" rx="20" fill="${fillCol}" fill-opacity="0.20" stroke="${stroke}" stroke-width="2.5" class="${cls}"/>
+            <line x1="158" y1="48" x2="158" y2="86" stroke="#f8fafc" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="182" y1="48" x2="182" y2="86" stroke="#f8fafc" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="126" y1="67" x2="158" y2="67" stroke="#94a3b8" stroke-width="2.2"/>
+            <line x1="182" y1="67" x2="214" y2="67" stroke="#94a3b8" stroke-width="2.2"/>
+            <line x1="145" y1="100" x2="145" y2="132" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="195" y1="100" x2="195" y2="132" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round"/>
+            <circle cx="145" cy="137" r="5" fill="#0f172a" stroke="${stroke}" stroke-width="2"/>
+            <circle cx="195" cy="137" r="5" fill="#0f172a" stroke="${stroke}" stroke-width="2"/>
+            <text x="118" y="141" text-anchor="end" fill="#94a3b8" font-size="10.5" font-weight="700" font-family="monospace">ZIF 24</text>
+            <text x="222" y="141" text-anchor="start" fill="#94a3b8" font-size="10.5" font-weight="700" font-family="monospace">ZIF 25</text>
+            <text x="170" y="162" text-anchor="middle" fill="#cbd5e1" font-size="10.5" font-family="monospace">${capText} • ${leakText}</text>
+            <text x="170" y="182" text-anchor="middle" fill="#64748b" font-size="9.5" font-family="monospace">${note}</text>
           </svg>
         `;
       }
