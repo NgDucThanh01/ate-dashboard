@@ -1341,30 +1341,63 @@
       return { b4, b5, rStd };
     }
 
+    let resBandMode = Number(localStorage.getItem('ate_res_band') || 4);
+    let lastResArgs = null;
+    window.setResBandMode = (mode) => {
+      resBandMode = mode;
+      localStorage.setItem('ate_res_band', String(mode));
+      if (lastResArgs) {
+        const pkg = el('visPkgBadge');
+        if (pkg) pkg.textContent = mode === 5 ? 'Axial 5-Band (1%)' : 'Axial 4-Band (5%)';
+        el('visSvgContainer').innerHTML = renderResistorSvg(...lastResArgs);
+      }
+    };
+
     function renderResistorSvg(rOhm, rLabel, isPass) {
+      lastResArgs = [rOhm, rLabel, isPass];
       const stroke = isPass ? '#10b981' : '#f43f5e';
       const cls = isPass ? '' : 'pin-fail-pulse';
       const { b4, b5, rStd } = calcResistorBands(isPass ? rOhm : 1000);
       const devPct = isPass && rStd > 0 ? ((rOhm - rStd) / rStd) * 100 : 0;
       const titleTxt = isPass ? `${rLabel}  (Chuẩn ~${formatOhmShort(rStd)}, ${devPct >= 0 ? '+' : ''}${devPct.toFixed(1)}%)` : rLabel;
-      const drawBody = (y, bodyFill, bodyStroke, bands, bandXs, tag) => `
-        <line x1="28" y1="${y}" x2="90" y2="${y}" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
-        <line x1="250" y1="${y}" x2="312" y2="${y}" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
-        <rect x="88" y="${y - 19}" width="164" height="38" rx="14" fill="${bodyFill}" stroke="${bodyStroke}" stroke-width="2" class="${cls}"/>
-        ${bands.map((b, idx) => `<rect x="${bandXs[idx]}" y="${y - 18}" width="13" height="36" rx="2" fill="${b.hex}" stroke="${b.stroke}" stroke-width="0.8"/>`).join('')}
-        <text x="170" y="${y + 33}" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-family="monospace">${tag}: ${bands.map(b => b.name).join(' – ')}</text>
-      `;
+      const is5 = resBandMode === 5;
+      const pkg = el('visPkgBadge');
+      if (pkg) pkg.textContent = is5 ? 'Axial 5-Band (1%)' : 'Axial 4-Band (5%)';
+
+      const bands = is5 ? b5 : b4;
+      const bandXs = is5 ? [104, 127, 150, 173, 218] : [112, 138, 164, 214];
+      const bodyFill = is5 ? '#0ea5e9' : '#d6b37c';
+      const bodyStroke = is5 ? (isPass ? '#38bdf8' : '#f43f5e') : stroke;
+      const tag = is5 ? '5 vạch (1%)' : '4 vạch (5%)';
+      const y = 78;
+
+      const btn4 = !is5
+        ? 'bg-amber-500/25 text-amber-200 border-amber-400/60 font-bold'
+        : 'bg-slate-800/70 text-slate-400 border-slate-700 hover:text-slate-200';
+      const btn5 = is5
+        ? 'bg-sky-500/25 text-sky-200 border-sky-400/60 font-bold'
+        : 'bg-slate-800/70 text-slate-400 border-slate-700 hover:text-slate-200';
+
       return `
-        <svg viewBox="0 0 340 205" class="w-full h-full max-h-[225px]">
-          <text x="170" y="16" text-anchor="middle" fill="${isPass ? '#fbbf24' : '#fda4af'}" font-size="11.5" font-weight="700" font-family="monospace">${titleTxt}</text>
-          <circle cx="24" cy="54" r="5" fill="#0f172a" stroke="${stroke}" stroke-width="2"/>
-          <circle cx="316" cy="54" r="5" fill="#0f172a" stroke="${stroke}" stroke-width="2"/>
-          <text x="24" y="38" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="monospace">ZIF15</text>
-          <text x="316" y="38" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="monospace">ZIF16</text>
-          ${drawBody(54, '#d6b37c', stroke, b4, [112, 138, 164, 214], '4 vạch (5%)')}
-          ${drawBody(132, '#0ea5e9', '#38bdf8', b5, [106, 128, 150, 174, 218], '5 vạch (1%)')}
-          <text x="170" y="196" text-anchor="middle" fill="#64748b" font-size="9.5" font-family="monospace">ZIF 15 [+12.35V / R72=1kΩ] ↔ ZIF 16 [GND] • Không phân cực</text>
-        </svg>
+        <div class="w-full flex flex-col items-center gap-2">
+          <div class="inline-flex items-center gap-1.5 bg-slate-900/80 p-1 rounded-xl border border-slate-700/70">
+            <button type="button" onclick="setResBandMode(4)" class="px-3 py-1 rounded-lg border text-xs transition ${btn4}">4 Vạch (5%)</button>
+            <button type="button" onclick="setResBandMode(5)" class="px-3 py-1 rounded-lg border text-xs transition ${btn5}">5 Vạch (1%)</button>
+          </div>
+          <svg viewBox="0 0 340 165" class="w-full h-full max-h-[210px]">
+            <text x="170" y="20" text-anchor="middle" fill="${isPass ? '#fbbf24' : '#fda4af'}" font-size="12" font-weight="700" font-family="monospace">${titleTxt}</text>
+            <line x1="28" y1="${y}" x2="90" y2="${y}" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+            <line x1="250" y1="${y}" x2="312" y2="${y}" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="24" cy="${y}" r="5" fill="#0f172a" stroke="${stroke}" stroke-width="2"/>
+            <circle cx="316" cy="${y}" r="5" fill="#0f172a" stroke="${stroke}" stroke-width="2"/>
+            <text x="24" y="${y - 16}" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-family="monospace">ZIF15</text>
+            <text x="316" y="${y - 16}" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-family="monospace">ZIF16</text>
+            <rect x="88" y="${y - 21}" width="164" height="42" rx="15" fill="${bodyFill}" stroke="${bodyStroke}" stroke-width="2" class="${cls}"/>
+            ${bands.map((b, idx) => `<rect x="${bandXs[idx]}" y="${y - 20}" width="13" height="40" rx="2" fill="${b.hex}" stroke="${b.stroke}" stroke-width="0.8"/>`).join('')}
+            <text x="170" y="${y + 42}" text-anchor="middle" fill="#e2e8f0" font-size="10.5" font-family="monospace">${tag}: ${bands.map(b => b.name).join(' – ')}</text>
+            <text x="170" y="152" text-anchor="middle" fill="#64748b" font-size="9.5" font-family="monospace">ZIF 15 [+12.35V / R72=1kΩ] ↔ ZIF 16 [GND] • Không phân cực</text>
+          </svg>
+        </div>
       `;
     }
     
