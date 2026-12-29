@@ -1302,15 +1302,16 @@
       return RES_COLORS[Math.max(0, Math.min(9, exp))];
     }
 
+    const E12_BASE = [10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82];
     const E24_BASE = [10, 11, 12, 13, 15, 16, 18, 20, 22, 24, 27, 30, 33, 36, 39, 43, 47, 51, 56, 62, 68, 75, 82, 91];
 
-    function snapToE24(rOhm) {
+    function snapToSeries(rOhm, series) {
       const r = Math.max(1, rOhm);
       const dec = Math.floor(Math.log10(r)) - 1;
       let bestVal = r, bestErr = Infinity;
       for (let d = dec - 1; d <= dec + 1; d++) {
         const mult = Math.pow(10, d);
-        for (const base of E24_BASE) {
+        for (const base of series) {
           const cand = base * mult;
           const err = Math.abs(Math.log(r / cand));
           if (err < bestErr) { bestErr = err; bestVal = cand; }
@@ -1326,18 +1327,21 @@
     }
 
     function calcResistorBands(rOhm) {
-      const rStd = snapToE24(rOhm);
-      let exp4 = Math.floor(Math.log10(rStd)) - 1;
-      let sig4 = Math.round(rStd / Math.pow(10, exp4));
+      const rStd4 = snapToSeries(rOhm, E12_BASE);
+      let exp4 = Math.floor(Math.log10(rStd4)) - 1;
+      let sig4 = Math.round(rStd4 / Math.pow(10, exp4));
       if (sig4 >= 100) { sig4 = 10; exp4 += 1; }
       if (sig4 < 10)   { sig4 = 10; exp4 -= 1; }
       const b4 = [RES_COLORS[Math.floor(sig4 / 10)], RES_COLORS[sig4 % 10], getMultColor(exp4), RES_GOLD];
 
-      let exp5 = Math.floor(Math.log10(rStd)) - 2;
-      let sig5 = Math.round(rStd / Math.pow(10, exp5));
+      const rStd5 = snapToSeries(rOhm, E24_BASE);
+      let exp5 = Math.floor(Math.log10(rStd5)) - 2;
+      let sig5 = Math.round(rStd5 / Math.pow(10, exp5));
       if (sig5 >= 1000) { sig5 = 100; exp5 += 1; }
       if (sig5 < 100)   { sig5 = 100; exp5 -= 1; }
       const b5 = [RES_COLORS[Math.floor(sig5 / 100)], RES_COLORS[Math.floor((sig5 % 100) / 10)], RES_COLORS[sig5 % 10], getMultColor(exp5), RES_COLORS[1]];
+
+      const rStd = (typeof resBandMode !== 'undefined' && resBandMode === 5) ? rStd5 : rStd4;
       return { b4, b5, rStd };
     }
 
